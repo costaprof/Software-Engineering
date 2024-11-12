@@ -3,11 +3,17 @@ The following lists the tools and frameworks, that are used in the project.
 - [Docker](https://docs.docker.com/get-started/overview/)    
    Docker is an open platform for developing, shipping, and running applications. Docker enables you to separate your applications from your infrastructure so you can deliver software quickly. With Docker, you can manage your infrastructure in the same ways you manage your applications. By taking advantage of Docker's methodologies for shipping, testing, and deploying code, you can significantly reduce the delay between writing code and running it in production.
 - [Kubernetes](https://kubernetes.io/docs/concepts/overview/)
+	- Automation of Software and managing containers for server clusters
 - [FastAPI](https://fastapi.tiangolo.com/tutorial/)
+	- Framework for HTPP-API usage
 - [SQLAlchemy](https://docs.sqlalchemy.org/en/20/orm/quickstart.html)
+	- Library for accessing Databases and using SQL in Python
 - [FastAPI with SQLAlchemy](https://fastapi.tiangolo.com/tutorial/sql-databases/)
+	- Compatibility between FastAPI and SQLAlchemy
 - [Alembic](https://alembic.sqlalchemy.org/en/latest/tutorial.html)
+	- "**Alembic** **is** a tool for creating, managing, and invoking change scripts for a relational database using SQLAlchemy as the engine"
 - [Swagger UI](https://swagger.io/tools/swagger-ui/)
+	- Generates the Interactive UI for our API *(localhost:8000/docs)*
 
 # GitLab CI/CD
 
