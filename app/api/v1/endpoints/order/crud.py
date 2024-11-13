@@ -14,7 +14,6 @@ def create_order(schema: OrderCreateSchema, db: Session):
     address = create_address(schema.address, db)
     order = Order(user_id=schema.user_id)
     order.address = address
-    order.order_status = OrderStatus.COMPLETED
     db.add(order)
     db.commit()
     return order
@@ -162,10 +161,6 @@ def get_price_of_order(
         .join(Order) \
         .filter(Order.id == order_id).first()[0]
 
-    # If order has no pizzas, only beverage
-    if price_pizza is None:
-        return price_beverage
-
-    # if order has pizza and beverage, return the price of pizza + beverage
-    if price_pizza is not None:
-        return price_pizza
+    # Sum up total price
+    total_price = (price_pizza or 0) + price_beverage or 0
+    return total_price
