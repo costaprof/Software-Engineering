@@ -47,7 +47,7 @@ The following is a collection of short hints on how to do the most essential thi
   of your code. To speed it up, you may run it locally like this:
 
 ### Configure PyCharm (only once)
-- find out the name of your docker container containing flake8. Open the tab *services* in PyCharm and look at the container in the service called *web*. The the name should contain the string *1337_pizza_web_dev*.  
+- find out the name of your docker container containing flake8. Open the tab *services* in PyCharm and look at the container in the service called *web*. The name should contain the string *1337_pizza_web_dev*.  
 - select _Settings->Tools->External Tools_ 
 - select the +-sign (new Tool)
 - enter Name: *Dockerflake8*
