@@ -5,6 +5,7 @@ from app.api.v1.endpoints.dough.schemas import DoughCreateSchema
 from app.database.connection import SessionLocal
 from decimal import Decimal
 
+
 @pytest.fixture(scope='module')
 def db():
     db = SessionLocal()
