@@ -26,7 +26,7 @@ def test_dough_create_read_delete(db):
     dough = DoughCreateSchema(name=new_dough_name,
                               price=price_of_new_dough,
                               description=description_of_new_dough,
-                              stock=stock_of_new_dough,)
+                              stock=stock_of_new_dough)
 
     # Act: Add dough to database
     db_dough = dough_crud.create_dough(dough, db)
