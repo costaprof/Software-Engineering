@@ -83,12 +83,27 @@ If you like it convenient: Add a button for flake8 to your toolbar!
 
 # SonarQube
 
-- What is the purpose of SonarQube?
+## What is the purpose of SonarQube?
 
-- What is the purpose of the quality rules of SonarQube?
+SonarQube is a platform consisting of a set of tools designed to help developers build quality software. 
+This includes 
+- catching issues in development early
+- enforcing coding style and conventions
+- measuring technical debt
+- monitoring of overall project quality and development over time
 
-- What is the purpose of the quality gates of SonarQube?
+## What is the purpose of the quality rules of SonarQube?
 
+The quality rules are a set of quality standards on which the warnings raised by SonarQube are based.
+They are grouped into bugs, maintainability and security issues.
+The rules follow industry standards and are designed to show as little false positives as possible, giving developers a 
+reliable way to identify and understand the severity of an issue.
+
+## What is the purpose of the quality gates of SonarQube?
+
+Quality gates let you configure how strict rules should be enforced.
+You can set up a quality gate for each rule and compare the code to be deployed with them. 
+This ensures that code being deployed meets your preferred threshold of quality across each metric.
 
 ## Run SonarLint on your local Computer
 
