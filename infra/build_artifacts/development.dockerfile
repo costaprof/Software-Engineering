@@ -7,7 +7,7 @@ ARG PYTHON_IMAGE_VERSION=3.10
 #
 ### Target: development
 #
-FROM python:${PYTHON_IMAGE_VERSION}-slim-buster as development
+FROM python:${PYTHON_IMAGE_VERSION}-slim-buster AS development
 
 ENV USER_ID=1000
 ENV GROUP_ID=1000
@@ -37,7 +37,9 @@ ENV \
 
 # install pg_isready helper from postgres
 RUN apt-get update \
-    && apt-get install -y curl gnupg build-essential libpq-dev
+    && apt-get install -y curl gnupg build-essential libpq-dev \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN addgroup --gid ${GROUP_ID} ${USER}
 RUN adduser --disabled-password --gecos '' --home "${HOME}" --uid "${USER_ID}" --gid "${GROUP_ID}" "${USER}"
