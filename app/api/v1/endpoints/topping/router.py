@@ -9,8 +9,6 @@ import app.api.v1.endpoints.topping.crud as topping_crud
 from app.api.v1.endpoints.topping.schemas import ToppingSchema, ToppingCreateSchema, ToppingListItemSchema
 from app.database.connection import SessionLocal
 
-item_not_found = "item not found"
-
 router = APIRouter()
 
 
