@@ -14,6 +14,7 @@ def db():
     finally:
         db.close()
 
+
 def test_beverage_create_read_delete(db):
     test_beverage_name = 'test_beverage'
     test_beverage_price = Decimal('1')
@@ -21,8 +22,8 @@ def test_beverage_create_read_delete(db):
     test_beverage_stock = Decimal('2')
 
     number_of_beverages_before = len(beverage_crud.get_all_beverages(db))
-    
-   # Arrange: Instantiate a new beverage object
+
+    # Arrange: Instantiate a new beverage object
     beverage = BeverageCreateSchema(name=test_beverage_name,
                                     price=test_beverage_price,
                                     description=test_beverage_description,

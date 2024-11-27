@@ -16,6 +16,7 @@ def db():
     finally:
         db.close()
 
+
 def test_order_create_read_delete(db):
     test_address = {
         'street': 'Test Street',
@@ -24,7 +25,7 @@ def test_order_create_read_delete(db):
         'country': 'Test Country',
         'town': 'Test Town',
         'first_name': 'Dick',
-        'last_name': 'Johnson'
+        'last_name': 'Johnson',
     }
     new_user_name = 'Dick'
 
@@ -36,7 +37,7 @@ def test_order_create_read_delete(db):
     test_user_id = db_user.id
 
     number_of_orders_before = len(order_crud.get_all_orders(db))
-    
+
     # Arrange: Instantiate a new order object
     order = OrderCreateSchema(address=test_address,
                               user_id=test_user_id)
@@ -67,4 +68,5 @@ def test_order_create_read_delete(db):
     deleted_order = order_crud.get_order_by_id(created_order_id, db)
     assert deleted_order is None
 
+    # Delete: Temporary user
     user_crud.delete_user_by_id(test_user_id, db)
