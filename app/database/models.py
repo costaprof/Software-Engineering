@@ -94,7 +94,8 @@ class User(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     username: Mapped[str] = mapped_column(unique=False, nullable=False)
-    customer_orders: Mapped[List['Order']] = relationship(cascade='all, delete-orphan', back_populates='user')  # NOSONAR
+    customer_orders: Mapped[List['Order']] = \
+        (relationship(cascade='all, delete-orphan', back_populates='user'))  # NOSONAR
 
     def __repr__(self):
         return "User(id='%s', username='%s') " \
