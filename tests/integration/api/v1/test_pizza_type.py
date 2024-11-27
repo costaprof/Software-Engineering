@@ -5,6 +5,7 @@ import app.api.v1.endpoints.dough.crud as dough_crud
 from app.api.v1.endpoints.pizza_type.schemas import PizzaTypeCreateSchema
 from app.database.connection import SessionLocal
 
+
 @pytest.fixture(scope='module')
 def db():
     db = SessionLocal()
