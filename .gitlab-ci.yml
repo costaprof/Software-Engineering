@@ -107,11 +107,22 @@ sonarqube_check:
 
 integration_tests:
   stage: commit
+  variables:
+    DATABASE_HOST: db-dev
+    DATABASE_PORT: 5432
+    DATABASE_USERNAME: postgres
+    DATABASE_PASSWORD: mysecretpassword
+    DATABASE_NAME: postgres
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: mysecretpassword
+    POSTGRES_DB: postgres
   needs:
     - create_development_container_image
   image:
     name: $CI_REGISTRY_IMAGE/$DEVELOPMENT_CONTAINER_NAME:$DEVELOPMENT_CONTAINER_TAG
     entrypoint: [ "" ]
+  before_script:
+    - PYTHONPATH=. alembic upgrade head
   script:
     - PYTHONPATH=. pytest -x --junitxml=report_integration_tests.xml tests/integration/
   allow_failure: true
@@ -125,24 +136,9 @@ integration_tests:
   services:
     - name: postgres:15.0-alpine
       alias: db-dev
-      entrypoint: ["/usr/local/bin/db-postgres"]
-      command: ["start"]
-
-  before_script:
-    - PYTHONPATH=. alembic upgrade head
-  variables:
-    DATABASE_HOST: db-dev
-    DATABASE_PORT: 5432
-    DATABASE_USERNAME: postgres
-    DATABASE_PASSWORD: mysecretpassword
-    DATABASE_NAME: postgres
-    POSTGRES_USER: postgres
-    POSTGRES_PASSWORD: mysecretpassword
-    POSTGRES_DB: postgres
   artifacts:
     reports:
       junit: report_integration_tests.xml
-
 
 create_release_candidate:
   stage: acceptance
