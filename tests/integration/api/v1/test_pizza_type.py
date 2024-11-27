@@ -4,7 +4,6 @@ import app.api.v1.endpoints.pizza_type.crud as pizza_type_crud
 import app.api.v1.endpoints.dough.crud as dough_crud
 from app.api.v1.endpoints.pizza_type.schemas import PizzaTypeCreateSchema
 from app.database.connection import SessionLocal
-from math import isclose
 
 @pytest.fixture(scope='module')
 def db():
@@ -20,23 +19,23 @@ def test_pizza_type_create_read_update_delete(db):
     initial_pizza_types = pizza_type_crud.get_all_pizza_types(db)
     number_of_pizza_types_before = len(initial_pizza_types)
 
-    existing_dough = dough_crud.get_dough_by_name("Test Dough", db)
+    existing_dough = dough_crud.get_dough_by_name('Test Dough', db)
     if existing_dough:
         dough_crud.delete_dough_by_id(existing_dough.id, db)
 
-    existing_pizza = pizza_type_crud.get_pizza_type_by_name("Test pizza", db)
+    existing_pizza = pizza_type_crud.get_pizza_type_by_name('Test pizza', db)
     if existing_pizza:
         pizza_type_crud.delete_pizza_type_by_id(existing_pizza.id, db)
 
     # Create a dough
     dough = dough_crud.create_dough(
         dough_crud.DoughCreateSchema(
-            name="Test Dough",
+            name='Test Dough',
             price=10.0,
-            description="A test dough",
+            description='A test dough',
             stock=50.0,
         ),
-        db
+        db,
     )
     dough_id = dough.id
 
@@ -77,7 +76,6 @@ def test_pizza_type_create_read_update_delete(db):
         dough_id=dough_id,
     )
     updated_pizza = pizza_type_crud.update_pizza_type(read_pizza_type, updated_pizza_schema, db)
-
 
     # Assert: The pizza type was updated
     updated_read_pizza_type = pizza_type_crud.get_pizza_type_by_id(updated_pizza, db)
