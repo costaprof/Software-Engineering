@@ -4,7 +4,7 @@ import app.api.v1.endpoints.pizza_type.crud as pizza_type_crud
 import app.api.v1.endpoints.dough.crud as dough_crud
 from app.api.v1.endpoints.pizza_type.schemas import PizzaTypeCreateSchema
 from app.database.connection import SessionLocal
-
+from decimal import Decimal
 
 @pytest.fixture(scope='module')
 def db():
@@ -32,9 +32,9 @@ def test_pizza_type_create_read_update_delete(db):
     dough = dough_crud.create_dough(
         dough_crud.DoughCreateSchema(
             name='Test Dough',
-            price=10.0,
+            price=Decimal('10.0'),
             description='A test dough',
-            stock=50.0,
+            stock=Decimal('50.0'),
         ),
         db,
     )
@@ -44,7 +44,7 @@ def test_pizza_type_create_read_update_delete(db):
     pizza_name = 'Test Pizza'
     updated_pizza_name = 'Updated Pizza'
     description = 'A test pizza'
-    price = 20.0
+    price = Decimal('20.0')
 
     # Create a pizza type using pizza_type_crud
     pizza_type_schema = PizzaTypeCreateSchema(
@@ -64,8 +64,7 @@ def test_pizza_type_create_read_update_delete(db):
     read_pizza_type = pizza_type_crud.get_pizza_type_by_id(created_pizza_type_id, db)
     assert read_pizza_type.id == created_pizza_type_id
     assert read_pizza_type.name == pizza_name
-
-    assert abs(read_pizza_type.price - price) < 1e-6
+    assert abs(read_pizza_type.price - price) < Decimal('1e-6')
     assert read_pizza_type.description == description
     assert read_pizza_type.dough_id == dough_id
 
