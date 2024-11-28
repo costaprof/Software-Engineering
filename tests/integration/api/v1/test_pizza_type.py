@@ -6,6 +6,7 @@ from app.api.v1.endpoints.pizza_type.schemas import PizzaTypeCreateSchema
 from app.database.connection import SessionLocal
 from decimal import Decimal
 
+
 @pytest.fixture(scope='module')
 def db():
     db = SessionLocal()
