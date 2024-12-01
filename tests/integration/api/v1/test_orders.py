@@ -4,8 +4,12 @@ import app.api.v1.endpoints.order.crud as order_crud
 from app.api.v1.endpoints.order.schemas import OrderCreateSchema
 import app.api.v1.endpoints.user.crud as user_crud
 from app.api.v1.endpoints.user.schemas import UserCreateSchema
+import app.api.v1.endpoints.beverage.crud as beverage_crud
+from app.api.v1.endpoints.beverage.schemas import BeverageCreateSchema
 from app.database.connection import SessionLocal
 from decimal import Decimal
+
+from app.database.models import Beverage
 
 
 @pytest.fixture(scope='module')
@@ -35,6 +39,21 @@ def test_order_create_read_delete(db):
     # Act: Add user to database
     db_user = user_crud.create_user(user, db)
     test_user_id = db_user.id
+    
+    # Act: create test beverage
+    test_beverage_name = 'test_beverage'
+    test_beverage_price = Decimal('1')
+    test_beverage_description = 'test_beverage_description'
+    test_beverage_stock = Decimal('2')
+    
+    beverage = BeverageCreateSchema(name=test_beverage_name,
+                                    price=test_beverage_price,
+                                    description=test_beverage_description,
+                                    stock=test_beverage_stock)
+
+    # Act: Add beverage to database
+    db_beverage = beverage_crud.create_beverage(beverage, db)
+    created_beverage_id = db_beverage.id 
 
     number_of_orders_before = len(order_crud.get_all_orders(db))
 

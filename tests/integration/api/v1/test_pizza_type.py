@@ -18,16 +18,6 @@ def db():
 
 def test_pizza_type_create_read_update_delete(db):
     # Arrange: Ensure a clean state by deleting any existing pizza types and dough
-    #all_pizza_types = pizza_type_crud.get_all_pizza_types(db)
-    #for pizza_type in all_pizza_types:
-    #    pizza_type_crud.delete_pizza_type_by_id(pizza_type.id, db)
-
-    # Delete all existing doughs
-    #all_doughs = dough_crud.get_all_doughs(db)  # Assuming this function exists
-    #for dough in all_doughs:
-    #    dough_crud.delete_dough_by_id(dough.id, db)
-
-    # Re-check pizza type count after cleanup
     number_of_pizza_types_before = len(pizza_type_crud.get_all_pizza_types(db))
 
     # Create a dough
@@ -78,7 +68,6 @@ def test_pizza_type_create_read_update_delete(db):
         dough_id=dough_id,
     )
     updated_pizza = pizza_type_crud.update_pizza_type(read_pizza_type, updated_pizza_schema, db)
-    updated_pizza_id = updated_pizza.id
 
     # Assert: The pizza type was updated
     updated_read_pizza_type = pizza_type_crud.get_pizza_type_by_id(updated_pizza.id, db)
