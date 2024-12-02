@@ -76,7 +76,6 @@ def test_pizza_type_create_read_update_delete(db):
     # Delete the pizza type using pizza_type_crud
     pizza_type_crud.delete_pizza_type_by_id(created_pizza_type_id, db)
 
-
     # Assert: The pizza type was deleted
     remaining_pizza_types = pizza_type_crud.get_all_pizza_types(db)
     assert len(remaining_pizza_types) == number_of_pizza_types_before

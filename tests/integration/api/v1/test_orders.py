@@ -11,8 +11,6 @@ from app.api.v1.endpoints.order.schemas import OrderBeverageQuantityCreateSchema
 from app.database.connection import SessionLocal
 from decimal import Decimal
 
-from app.database.models import Beverage
-
 
 @pytest.fixture(scope='module')
 def db():
@@ -41,13 +39,13 @@ def test_order_create_read_delete(db):
     # Act: Add user to database
     db_user = user_crud.create_user(user, db)
     test_user_id = db_user.id
-    
+
     # Act: create test beverage
     test_beverage_name = 'test_beverage'
     test_beverage_price = Decimal('1')
     test_beverage_description = 'test_beverage_description'
     test_beverage_stock = Decimal('10')
-    
+
     beverage = BeverageCreateSchema(name=test_beverage_name,
                                     price=test_beverage_price,
                                     description=test_beverage_description,
@@ -82,14 +80,14 @@ def test_order_create_read_delete(db):
     # Assert: Correct order was stored in database
     assert read_order.id == created_order_id
     assert read_order.user_id == test_user_id
-    assert (order_crud.get_beverage_quantity_by_id(created_order_id, created_beverage_id,db).quantity ==
-            test_order_beverage_quantity)
+    assert (order_crud.get_beverage_quantity_by_id(created_order_id, created_beverage_id, db).quantity
+            == test_order_beverage_quantity)
 
     # Change quantity and test again
     updated_beverage_quantity = 2
-    order_crud.update_beverage_quantity_of_order(created_order_id, created_beverage_id, updated_beverage_quantity,db)
-    assert (order_crud.get_beverage_quantity_by_id(created_order_id, created_beverage_id,db).quantity ==
-            updated_beverage_quantity)
+    order_crud.update_beverage_quantity_of_order(created_order_id, created_beverage_id, updated_beverage_quantity, db)
+    assert (order_crud.get_beverage_quantity_by_id(created_order_id, created_beverage_id, db).quantity
+            == updated_beverage_quantity)
 
     assert (get_price_of_order(created_order_id, db) == updated_beverage_quantity * test_beverage_price)
     # Act: Delete order
@@ -103,6 +101,6 @@ def test_order_create_read_delete(db):
     deleted_order = order_crud.get_order_by_id(created_order_id, db)
     assert deleted_order is None
 
-    # Delete: Temporary user
+    # Delete: Temporary user and beverage
     user_crud.delete_user_by_id(test_user_id, db)
     beverage_crud.delete_beverage_by_id(created_beverage_id, db)
