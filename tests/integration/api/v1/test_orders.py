@@ -1,6 +1,7 @@
 import pytest
 
 import app.api.v1.endpoints.order.crud as order_crud
+from app.api.v1.endpoints.order.crud import get_price_of_order
 from app.api.v1.endpoints.order.schemas import OrderCreateSchema
 import app.api.v1.endpoints.user.crud as user_crud
 from app.api.v1.endpoints.user.schemas import UserCreateSchema
@@ -90,7 +91,7 @@ def test_order_create_read_delete(db):
     assert (order_crud.get_beverage_quantity_by_id(created_order_id, created_beverage_id,db).quantity ==
             updated_beverage_quantity)
 
-
+    assert (get_price_of_order(created_order_id, db) == updated_beverage_quantity * test_beverage_price)
     # Act: Delete order
     order_crud.delete_order_by_id(created_order_id, db)
 
