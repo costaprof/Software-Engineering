@@ -4,6 +4,7 @@ from app.api.v1.endpoints.topping.schemas import ToppingCreateSchema
 from app.database.connection import SessionLocal
 from decimal import Decimal
 
+
 @pytest.fixture(scope='module')
 def db():
     db = SessionLocal()
@@ -11,6 +12,7 @@ def db():
         yield db
     finally:
         db.close()
+
 
 def test_topping_create_read_delete(db):
     new_topping_name = 'test topping'
