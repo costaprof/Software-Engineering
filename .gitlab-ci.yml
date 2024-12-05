@@ -169,9 +169,9 @@ deploy_application_to_staging:
     entrypoint: [ '' ]
   before_script:
     - cp infra/deployment/deployment-staging.yaml final-deployment-staging.yaml
-    - sed -i "s|enter_release_containter_registry_url|$CI_REGISTRY_IMAGE/$RELEASE_CONTAINER_NAME:latest|g" final-deployment-staging.yaml
+    - sed -i "s|enter_release_container_registry_url|$CI_REGISTRY_IMAGE/$RELEASE_CONTAINER_NAME:latest|g" final-deployment-staging.yaml
     - cp infra/deployment/kubeconfig final-kubeconfig
-    - sed -i "s|enter_instace_url|$team_instance_link|g" final-kubeconfig
+    - sed -i "s|enter_instance_url|$team_instance_link|g" final-kubeconfig
     - sed -i "s|enter_kubernetes_token|$dashboard_token|g" final-kubeconfig
   script:
     - kubectl delete deployment stagingcontainer --ignore-not-found=true --namespace staging --kubeconfig=final-kubeconfig
