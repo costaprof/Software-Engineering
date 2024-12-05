@@ -1,3 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: stagingcontainer-service
+  namespace: staging
+spec:
+  type: NodePort
+  selector:
+    app: stagingcontainer
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+      nodePort: 30080
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -18,13 +33,9 @@ spec:
       labels:
         app: stagingcontainer
     spec:
-      automountServiceAccountToken: false
       containers:
         - image: enter_release_containter_registry_url
           name: release-container
-          resources:
-            limits:
-              memory: "512Mi"
           env:
             - name: DATABASE_USERNAME
               valueFrom:
@@ -56,8 +67,10 @@ spec:
                 secretKeyRef:
                   name: database-staging
                   key: database-type
+          resources: { }
           ports:
             - containerPort: 8000
       imagePullSecrets:
         - name: regcred2
 status: { }
+
