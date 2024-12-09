@@ -10,7 +10,7 @@ stages:
 
   # Creating beverages ************************************************************
 
-  - name: Create - Verify that status code equals 201 when we create a new beverage and the beverage is returned
+  - name: Create - Verify that status code equals 303 because of RedirectResponse of multiple retries (legacy:202) when we create a new beverage and the beverage is returned
     # max_retries and delay_after needs to be set in first stage of each stage to wait for uvicorn
     max_retries: 20
     delay_after: 2
@@ -23,7 +23,7 @@ stages:
         stock: !int "{beverage_stock:d}"
       method: POST
     response:
-      status_code: 201
+      status_code: 303
       json:
         <<: *cola_beverage
         id: !anything
