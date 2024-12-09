@@ -34,10 +34,12 @@ def create_beverage(beverage: BeverageCreateSchema,
     beverage_found = beverage_crud.get_beverage_by_name(beverage.name, db)
 
     if beverage_found:
-        return beverage_found
-
-    new_beverage = beverage_crud.create_beverage(beverage, db)
-    return new_beverage
+        return RedirectResponse(
+            url=request.url_for('get_beverage', beverage_id=beverage_found.id),
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
+    else:
+        return beverage_crud.create_beverage(beverage, db)
 
 
 @router.put('/{beverage_id}', response_model=BeverageSchema, tags=['beverage'])
