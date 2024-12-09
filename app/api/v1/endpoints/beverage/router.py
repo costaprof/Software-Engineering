@@ -38,9 +38,8 @@ def create_beverage(beverage: BeverageCreateSchema,
             url=request.url_for('get_beverage', beverage_id=beverage_found.id),
             status_code=status.HTTP_303_SEE_OTHER,
         )
-
-    new_beverage = beverage_crud.create_beverage(beverage, db)
-    return new_beverage
+    else:
+        return beverage_crud.create_beverage(beverage, db)
 
 
 @router.put('/{beverage_id}', response_model=BeverageSchema, tags=['beverage'])
