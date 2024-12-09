@@ -207,24 +207,6 @@ smoke_testing_staging:
   except:
     - schedules
 
-service_testing:
-  stage: acceptance
-  image: 
-    name: $CI_REGISTRY_IMAGE/$DEVELOPMENT_CONTAINER_NAME:$DEVELOPMENT_CONTAINER_TAG
-    entrypoint: [""]
-  needs:
-    - truncate_staging_database
-  variables:
-    API_SERVER: $team_instance_link # insert link to your API website e.g. hahn-fr2-gray.se-ws23.users.h-da.cloud
-    API_PORT: 30080  # insert port of your API website
-  script:
-    - PYTHONPATH=. pytest --verbose --color=yes --junitxml=report_service_tests.xml tests/service/
-  allow_failure: false
-  only:
-    - main
-    - master
-    - merge_request
-
 migrate_database_in_staging:
   stage: acceptance
   needs:
@@ -251,6 +233,8 @@ migrate_database_in_staging:
 truncate_staging_database:
   stage: acceptance
   image: dtzar/helm-kubectl:3.10.3
+  needs:
+  - migrate_database_in_staging
   before_script:
     - cp infra/deployment/kubeconfig final-kubeconfig
     - sed -i "s|enter_instace_url|$team_instance_link|g" final-kubeconfig
@@ -264,10 +248,27 @@ truncate_staging_database:
       - main
       - master
       - merge_requests
-  needs:
-    - migrate_database_in_staging
+  allow_failure: true
   except:
     - schedules
+
+service_testing:
+  stage: acceptance
+  image: 
+    name: $CI_REGISTRY_IMAGE/$DEVELOPMENT_CONTAINER_NAME:$DEVELOPMENT_CONTAINER_TAG
+    entrypoint: [""]
+  needs:
+    - truncate_staging_database
+  variables:
+    API_SERVER: $team_instance_link # insert link to your API website e.g. hahn-fr2-gray.se-ws23.users.h-da.cloud
+    API_PORT: 30080  # insert port of your API website
+  script:
+    - PYTHONPATH=. pytest --verbose --color=yes --junitxml=report_service_tests.xml tests/service/
+  allow_failure: false
+  only:
+    - main
+    - master
+    - merge_request    
 
 
 deploy_application_to_production:
