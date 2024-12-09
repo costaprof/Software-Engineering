@@ -59,7 +59,7 @@ stages:
 
   - name: Edge Read - Check for status 404 if we try to get an beverage with a not existing id 00000000-0000-0000-0000-000000000000
     request:
-      url: http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/beverages/{00000000-0000-0000-0000-000000000000}
+      url: http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/beverages/00000000-0000-0000-0000-000000000000
       method: GET
     response:
       status_code: 404
@@ -121,10 +121,9 @@ stages:
 
   - name: Edge Update - Check for status 404 if we update with a non existing id
     request:
-      url: http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/beverages/{beverage_id}
+      url: http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/beverages/00000000-0000-0000-0000-000000000000
       method: PUT
       json:
-        id: "06b37040-7428-4d58-bf28-db03d24510e6"
         name: "Sprite"
     response:
       status_code: 404
@@ -147,7 +146,7 @@ stages:
 
   - name: Edge Delete - Check for status 404 if we delete a non-existing id
     request:
-      url: http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/beverages/{06b37040-7428-4d58-bf28-db03d24510e6}
+      url: http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/beverages/00000000-0000-0000-0000-000000000000
       method: DELETE
     response:
       status_code: 404
