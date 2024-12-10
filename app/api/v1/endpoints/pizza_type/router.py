@@ -8,8 +8,6 @@ from sqlalchemy.orm import Session
 
 import app.api.v1.endpoints.dough.crud as dough_crud
 import app.api.v1.endpoints.pizza_type.crud as pizza_type_crud
-import app.api.v1.endpoints.topping.crud as topping_crud
-from app.api.v1.endpoints.dough.schemas import DoughSchema
 from app.api.v1.endpoints.pizza_type.schemas import (
     JoinedPizzaTypeQuantitySchema,
     PizzaTypeSchema,
@@ -135,6 +133,7 @@ MyPyEitherItem = TypeVar(
     List[JoinedPizzaTypeQuantitySchema],
     None,
 )
+
 
 @router.get('/{pizza_type_id}/toppings', response_model=MyPyEitherItem, tags=['pizza_type'])
 def get_pizza_type_toppings(
