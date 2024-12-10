@@ -1,4 +1,5 @@
 import uuid
+import logging
 
 from sqlalchemy.orm import Session
 
@@ -10,20 +11,31 @@ def create_beverage(schema: BeverageCreateSchema, db: Session):
     entity = Beverage(**schema.dict())
     db.add(entity)
     db.commit()
+    logging.info('Beverage created succesfully')
     return entity
 
 
 def get_beverage_by_id(beverage_id: uuid.UUID, db: Session):
     entity = db.query(Beverage).filter(Beverage.id == beverage_id).first()
+    if entity:
+        logging.info('Get beverage by id {} successfully'.format(entity))
+    else:
+        logging.warning('No beverage by id {} found'.format(beverage_id))
     return entity
 
 
 def get_beverage_by_name(beverage_name: str, db: Session):
     entity = db.query(Beverage).filter(Beverage.name == beverage_name).first()
+    if entity:
+        logging.info('Get beverage by name {} successfully'.format(entity))
+    else:
+        logging.warning('No beverage by name {} found'.format(beverage_name))
     return entity
 
 
 def get_all_beverages(db: Session):
+    all_beverages = db.query(Beverage).all()
+    logging.info('Retrieved all beverages {}'.format(all_beverages))
     return db.query(Beverage).all()
 
 
@@ -33,6 +45,7 @@ def update_beverage(beverage: Beverage, changed_beverage: BeverageCreateSchema, 
 
     db.commit()
     db.refresh(beverage)
+    logging.info('Beverage updated successfully {}'.format(beverage))
     return beverage
 
 
@@ -41,3 +54,6 @@ def delete_beverage_by_id(beverage_id: uuid.UUID, db: Session):
     if entity:
         db.delete(entity)
         db.commit()
+        logging.info('Beverage deleted successfully {}'.format(entity))
+    else:
+        logging.warning('No Beverage with id {} found'.format(beverage_id))
