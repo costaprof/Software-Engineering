@@ -207,24 +207,6 @@ smoke_testing_staging:
   except:
     - schedules
 
-service_testing:
-  stage: acceptance
-  image: 
-    name: $CI_REGISTRY_IMAGE/$DEVELOPMENT_CONTAINER_NAME:$DEVELOPMENT_CONTAINER_TAG
-    entrypoint: [""]
-  needs:
-    - migrate_database_in_staging
-  variables:
-    API_SERVER: $team_instance_link # insert link to your API website e.g. hahn-fr2-gray.se-ws23.users.h-da.cloud
-    API_PORT: 30080  # insert port of your API website
-  script:
-    - PYTHONPATH=. pytest --verbose --color=yes --junitxml=report_service_tests.xml tests/service/
-  allow_failure: false
-  only:
-    - main
-    - master
-    - merge_request
-
 migrate_database_in_staging:
   stage: acceptance
   needs:
@@ -247,6 +229,47 @@ migrate_database_in_staging:
       - master
   except:
     - schedules
+
+truncate_staging_database:
+  stage: acceptance
+  image: dtzar/helm-kubectl:3.10.3
+  needs:
+  - migrate_database_in_staging
+  before_script:
+    - cp infra/deployment/kubeconfig final-kubeconfig
+    - sed -i "s|enter_instace_url|$team_instance_link|g" final-kubeconfig
+    - sed -i "s|enter_kubernetes_token|$dashboard_token|g" final-kubeconfig
+  script:
+    - export POD_NAME=`kubectl --kubeconfig=final-kubeconfig get pods --namespace staging --no-headers -l app=database-staging -o custom-columns=":metadata.name"`
+    - kubectl --kubeconfig=final-kubeconfig exec $POD_NAME --namespace staging -- bash -c "export PGPASSWORD='$POSTGRES_PASSWORD'; psql -U $POSTGRES_USER -d postgres -c 'TRUNCATE TABLE customer_order, pizza_type_topping_quantity, order_beverage_quantity, pizza, pizza_type, topping, dough, beverage, \"user\", address;'"
+    - rm final-kubeconfig
+  only:
+    refs:
+      - main
+      - master
+      - merge_requests
+  allow_failure: true
+  except:
+    - schedules
+
+service_testing:
+  stage: acceptance
+  image: 
+    name: $CI_REGISTRY_IMAGE/$DEVELOPMENT_CONTAINER_NAME:$DEVELOPMENT_CONTAINER_TAG
+    entrypoint: [""]
+  needs:
+    - truncate_staging_database
+  variables:
+    API_SERVER: $team_instance_link # insert link to your API website e.g. hahn-fr2-gray.se-ws23.users.h-da.cloud
+    API_PORT: 30080  # insert port of your API website
+  script:
+    - PYTHONPATH=. pytest --verbose --color=yes --junitxml=report_service_tests.xml tests/service/
+  allow_failure: false
+  only:
+    - main
+    - master
+    - merge_request    
+
 
 deploy_application_to_production:
   stage: release
