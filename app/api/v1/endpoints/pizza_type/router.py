@@ -12,7 +12,7 @@ from app.api.v1.endpoints.pizza_type.schemas import (
     JoinedPizzaTypeQuantitySchema,
     PizzaTypeSchema,
     PizzaTypeCreateSchema,
-    PizzaTypeToppingQuantityCreateSchema
+    PizzaTypeToppingQuantityCreateSchema,
 )
 from app.database.connection import SessionLocal
 
