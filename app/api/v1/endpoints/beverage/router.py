@@ -35,8 +35,8 @@ def create_beverage(beverage: BeverageCreateSchema,
 
     if beverage_found:
         return Response(
-            content={"message": "Beverage already exists", "existing_beverage": beverage_found},
-            status_code=status.HTTP_303_SEE_OTHER
+            content={'message': 'Beverage already exists', 'existing_beverage': beverage_found},
+            status_code=status.HTTP_303_SEE_OTHER,
         )
     else:
         return beverage_crud.create_beverage(beverage, db)
