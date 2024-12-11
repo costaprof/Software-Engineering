@@ -38,7 +38,8 @@ def create_beverage(beverage: BeverageCreateSchema,
 
     if beverage_found:
         logging.warning('Beverage with name : {} already exist.'.format(beverage.name))
-        return beverage_found
+        url = request.url_for('get_beverage', beverage_id=beverage_found.id)
+        return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
 
     new_beverage = beverage_crud.create_beverage(beverage, db)
     logging.info('New beverage {} created successfully.'.format(new_beverage))
