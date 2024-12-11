@@ -232,7 +232,7 @@ def create_order_beverage(
         url = request.url_for('get_order_beverages', order_id=beverage_quantity_found.order_id)
         return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
     # Change Stock of Beverage if enough is available
-    if not stock_beverage_crud.beverage_is_available(beverage_quantity.beverage_id, db):
+    if not stock_beverage_crud.beverage_is_available(beverage_quantity.beverage_id, beverage_quantity.quantity, db):
         raise HTTPException(status_code=409, detail='Conflict')
     stock_beverage_crud.change_stock_of_beverage(beverage_quantity.beverage_id, -beverage_quantity.quantity, db)
     new_beverage_quantity = order_crud.create_beverage_quantity(order, beverage_quantity, db)
