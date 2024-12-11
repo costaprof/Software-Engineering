@@ -240,8 +240,9 @@ truncate_staging_database:
     - sed -i "s|enter_instace_url|$team_instance_link|g" final-kubeconfig
     - sed -i "s|enter_kubernetes_token|$dashboard_token|g" final-kubeconfig
   script:
-    - export POD_NAME=`kubectl --kubeconfig=final-kubeconfig get pods --namespace staging --no-headers -l app=database-staging -o custom-columns=":metadata.name"`
-    - kubectl --kubeconfig=final-kubeconfig exec $POD_NAME --namespace staging -- bash -c "export PGPASSWORD='$POSTGRES_PASSWORD'; psql -U $POSTGRES_USER -d postgres -c 'TRUNCATE TABLE customer_order, pizza_type_topping_quantity, order_beverage_quantity, pizza, pizza_type, topping, dough, beverage, \"user\", address;'"
+    - export POD_NAME=`kubectl --kubeconfig=final-kubeconfig get pods --namespace staging --no-headers -l app.kubernetes.io/instance=database-staging -o custom-columns=":metadata.name"`
+    - echo "POD_NAME for database is $POD_NAME"
+    - kubectl --kubeconfig=final-kubeconfig exec $POD_NAME --namespace staging -- sh -c 'PGPASSWORD=$POSTGRES_PASSWORD psql -U $POSTGRES_USER -d $POSTGRES_DATABASE -c "TRUNCATE TABLE customer_order, pizza_type_topping_quantity, order_beverage_quantity, pizza, pizza_type, topping, dough, beverage, \"user\", address RESTART IDENTITY CASCADE;"'
     - rm final-kubeconfig
   only:
     refs:
