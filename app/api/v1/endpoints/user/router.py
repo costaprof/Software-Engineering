@@ -26,12 +26,14 @@ def get_all_users(
         db: Session = Depends(get_db),
 ):
     users = user_crud.get_all_users(db)
+    logging.info('router: retrieved all users')
     return users
 
 
 @router.post('', response_model=UserSchema, status_code=status.HTTP_201_CREATED, tags=['user'])
 def create_user(user: UserCreateSchema, db: Session = Depends(get_db)):
     new_user = user_crud.create_user(user, db)
+    logging.info(f'router: created new user: {new_user}')
     return new_user
 
 
@@ -45,9 +47,10 @@ def update_user(
 
     if user_found:
         user_crud.update_user(user_found, changed_user, db)
+        logging.info(f'router: updated user: {user_found}')
         return Response(status_code=status.HTTP_204_NO_CONTENT)
     else:
-        logging.error('User {} not found'.format(user_id))
+        logging.error(f'router: could not find user: {user_id}')
         raise HTTPException(status_code=404)
 
 
@@ -58,8 +61,10 @@ def get_user(user_id: uuid.UUID,
     user_found = user_crud.get_user_by_id(user_id, db)
 
     if not user_found:
+        logging.error(f'router: could not find user: {user_id}')
         raise HTTPException(status_code=404)
 
+    logging.info(f'router: retrieved user: {user_found}')
     return user_found
 
 
@@ -71,7 +76,9 @@ def delete_user(
     user_found = user_crud.get_user_by_id(user_id, db)
 
     if not user_found:
+        logging.error(f'router: could not find user: {user_id}')
         raise HTTPException(status_code=404)
 
     user_crud.delete_user_by_id(user_id, db)
+    logging.info(f'router: deleted user: {user_found}')
     return Response(status_code=status.HTTP_204_NO_CONTENT)
