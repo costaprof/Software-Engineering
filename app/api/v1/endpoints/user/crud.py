@@ -48,7 +48,7 @@ def update_user(user: User, changed_user: UserCreateSchema, db: Session):
 def delete_user_by_id(user_id: uuid.UUID, db: Session):
     entity = get_user_by_id(user_id, db)
     if entity:
-        logging.info(f'User {entity.id} deleted')
+        logging.info(f'User {user_id} deleted')
         db.delete(entity)
         db.commit()
 
