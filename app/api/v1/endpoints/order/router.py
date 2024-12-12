@@ -317,6 +317,7 @@ def update_beverage_of_order(
         logging.warning(f'Insufficient stock for updating beverage {beverage_id}, throwing 404.')
         raise HTTPException(status_code=404)
 
+
 @router.delete(
     '/{order_id}/beverages', response_model=None, tags=['order'],
 )
