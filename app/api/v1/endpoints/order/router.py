@@ -307,13 +307,15 @@ def update_beverage_of_order(
     if not stock_beverage_crud.change_stock_of_beverage(beverage_id, old_quantity - new_quantity, db):
         logging.warning(f'Insufficient stock for updating beverage {beverage_id}.')
         raise HTTPException(status_code=409, detail='Conflict')
-
-    updated_quantity = order_crud.update_beverage_quantity_of_order(
-        order_id, beverage_quantity.beverage_id, beverage_quantity.quantity, db
-    )
-    logging.info(f'Updated beverage quantity for order {order_id}. New quantity: {updated_quantity.quantity}')
-    return updated_quantity
-
+        # Update
+    new_order_beverage_quantity = order_crud.update_beverage_quantity_of_order(
+        order_id, beverage_quantity.beverage_id, beverage_quantity.quantity, db)
+    # Return updated OrderBeverageQuantity
+    if new_order_beverage_quantity:
+        return new_order_beverage_quantity
+    else:
+        logging.warning(f'Insufficient stock for updating beverage {beverage_id}, throwing 404.')
+        raise HTTPException(status_code=404)
 
 @router.delete(
     '/{order_id}/beverages', response_model=None, tags=['order'],
@@ -333,8 +335,10 @@ def delete_beverage_from_order(
     if not order_beverage:
         logging.warning(f'Beverage {beverage_id} not found in order {order_id}.')
         raise HTTPException(status_code=404)
-
-    stock_beverage_crud.change_stock_of_beverage(beverage_id, order_beverage.quantity, db)
+    # Increase Stock by the quantity of the deleted order
+    order_quantity = order_beverage.quantity
+    stock_beverage_crud.change_stock_of_beverage(beverage_id, order_quantity, db)
+    # Delete OrderBeverageQuantity
     logging.info(f'Stock replenished for beverage {beverage_id}.')
 
     order_crud.delete_beverage_from_order(order_id, beverage_id, db)
@@ -360,7 +364,9 @@ def get_price_of_order(
 
     price = order_crud.get_price_of_order(order_id, db)
     logging.info(f'Price for order {order_id}: {price}')
-    return OrderPriceSchema(price=price)
+    return OrderPriceSchema(**{
+        'price': price,
+    })
 
 
 @router.get('/{order_id}/user',
