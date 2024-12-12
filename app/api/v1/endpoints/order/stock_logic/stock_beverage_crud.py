@@ -9,12 +9,14 @@ from app.database.models import Beverage
 
 def beverage_is_available(beverage_id: uuid.UUID, amount: int, db: Session):
     # Get Beverage
-    logging.info(f'Checking availability for beverage ID: {beverage_id}, Amount: {amount}')
+    logging.info(f'Checking availability for beverage ID: '
+                 f'{beverage_id}, Amount: {amount}')
     beverage = beverage_crud.get_beverage_by_id(beverage_id, db)
     # Check if Beverage exists
     if beverage:
         # If there is enough stock return true. Stock CAN be zero
-        logging.info(f'Beverage ID: {beverage_id} is available. Stock: {beverage.stock}')
+        logging.info(f'Beverage ID: {beverage_id} is available. '
+                     f'Stock: {beverage.stock}')
         return beverage.stock >= amount
     else:
         logging.warning(f'Beverage ID: {beverage_id} not found.')
@@ -22,7 +24,8 @@ def beverage_is_available(beverage_id: uuid.UUID, amount: int, db: Session):
 
 
 def change_stock_of_beverage(beverage_id: uuid.UUID, change_amount: int, db: Session):
-    logging.info(f'Changing stock for beverage ID: {beverage_id}, Change amount: {change_amount}')
+    logging.info(f'Changing stock for beverage ID: {beverage_id}, '
+                 f'Change amount: {change_amount}')
     # Get Beverage
     beverage = db.query(Beverage).filter(Beverage.id == beverage_id).first()
 
@@ -32,8 +35,10 @@ def change_stock_of_beverage(beverage_id: uuid.UUID, change_amount: int, db: Ses
         setattr(beverage, 'stock', beverage.stock + change_amount)
         db.commit()
         db.refresh(beverage)
-        logging.info(f'Beverage ID: {beverage_id} stock updated successfully. New stock: {beverage.stock}. Change: {change_amount}')
+        logging.info(f'Beverage ID: {beverage_id} stock updated successfully. '
+                     f'New stock: {beverage.stock}. Change: {change_amount}')
         return True
 
-    logging.warning(f'Beverage ID: {beverage_id} stock update failed. Insufficient stock. Current stock: {beverage.stock}, Change: {change_amount}')
+    logging.warning(f'Beverage ID: {beverage_id} stock update failed. Insufficient stock. '
+                    f'Current stock: {beverage.stock}, Change: {change_amount}')
     return False
