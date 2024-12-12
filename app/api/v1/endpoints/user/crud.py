@@ -37,6 +37,8 @@ def update_user(user: User, changed_user: UserCreateSchema, db: Session):
 
     db.commit()
     db.refresh(user)
+    entity = User(**changed_user.dict())
+    logging.info('User updated with username {}'.format(entity.username))
     return user
 
 

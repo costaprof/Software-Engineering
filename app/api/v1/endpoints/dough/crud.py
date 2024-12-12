@@ -1,3 +1,4 @@
+import logging
 import uuid
 
 from sqlalchemy.orm import Session
@@ -10,6 +11,7 @@ def create_dough(schema: DoughCreateSchema, db: Session):
     entity = Dough(**schema.dict())
     db.add(entity)
     db.commit()
+    logging.info(f'Dough created with name {entity.name} and stock {entity.stock}')
     return entity
 
 
@@ -33,6 +35,8 @@ def update_dough(dough: Dough, changed_dough: DoughCreateSchema, db: Session):
 
     db.commit()
     db.refresh(dough)
+    entity = Dough(**changed_dough.dict())
+    logging.info(f'Dough updated with name {entity.name} stock {entity.stock}')
     return dough
 
 

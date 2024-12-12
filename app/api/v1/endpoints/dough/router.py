@@ -1,3 +1,4 @@
+import logging
 import uuid
 from typing import List
 
@@ -63,6 +64,7 @@ def update_dough(
                 updated_dough = dough_crud.create_dough(changed_dough, db)
                 response.status_code = status.HTTP_201_CREATED
     else:
+        logging.error('Dough {} not found'.format(dough_id))
         raise HTTPException(status_code=404)
 
     return updated_dough
