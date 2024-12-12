@@ -25,7 +25,7 @@ router = APIRouter()
 @router.get('', response_model=List[BeverageListItemSchema], tags=['beverage'])
 def get_all_beverages(db: Session = Depends(get_db)):
     beverages = beverage_crud.get_all_beverages(db)
-    logging.info('all Beverages retrieved.')
+    logging.info('All Beverages retrieved.')
     return beverages
 
 
@@ -34,10 +34,9 @@ def create_beverage(beverage: BeverageCreateSchema,
                     request: Request,
                     db: Session = Depends(get_db)):
     beverage_found = beverage_crud.get_beverage_by_name(beverage.name, db)
-    logging.warning('Beverage with name : {} already exist.'.format(beverage.name))
 
     if beverage_found:
-        logging.warning('Beverage with name : {} already exist.'.format(beverage.name))
+        logging.warning('Beverage with name: {} already exist.'.format(beverage.name))
         url = request.url_for('get_beverage', beverage_id=beverage_found.id)
         return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
 
@@ -69,10 +68,11 @@ def update_beverage(
                 return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
             else:
                 updated_beverage = beverage_crud.create_beverage(changed_beverage, db)
-                logging.info(f'Beverage: {beverage_id} updated with new name: {changed_beverage.name} successfully.')
+                logging.info('Beverage with ID {} updated with new name {} successfully.'.format(beverage_id,
+                                                                                                 changed_beverage.name))
                 response.status_code = status.HTTP_201_CREATED
     else:
-        logging.error(f'Beverage with id : {beverage_id} not found.')
+        logging.error('Beverage with id : {} not found.'.format(beverage_id))
         raise HTTPException(status_code=404)
 
     return updated_beverage
@@ -89,7 +89,7 @@ def get_beverage(
         logging.error('Beverage with id : {} not found.'.format(beverage_id))
         raise HTTPException(status_code=404)
 
-    logging.info('Beverage found by ID:{}.'.format(beverage))
+    logging.info('Beverage found by ID: {}.'.format(beverage))
     return beverage
 
 
@@ -104,5 +104,5 @@ def delete_beverage(
         raise HTTPException(status_code=404)
 
     beverage_crud.delete_beverage_by_id(beverage_id, db)
-    logging.info(f'Beverage {beverage_id} updated successfully.')
+    logging.info('Beverage {} updated successfully.'.format(beverage_id))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
