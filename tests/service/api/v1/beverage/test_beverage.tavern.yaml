@@ -115,7 +115,8 @@ stages:
         name: "Sprite"
     response:
       status_code: 303
-      location: "http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/beverages/{beverage_id}"
+      headers:
+        location: "http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/beverages/{beverage_id}"
 
 
   - name: Edge Update - Check for status 404 if we update with a non existing id
