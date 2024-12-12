@@ -1,8 +1,8 @@
 import uuid
 import logging
-from typing import List, Optional, TypeVar
+from typing import List, Optional
 
-from fastapi import APIRouter, Depends, Request, Response, status, HTTPException
+from fastapi import APIRouter, Depends,  Response, status, HTTPException
 from sqlalchemy.orm import Session
 
 import app.api.v1.endpoints.order.crud as order_crud
