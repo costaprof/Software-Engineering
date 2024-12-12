@@ -26,7 +26,7 @@ def get_all_users(
         db: Session = Depends(get_db),
 ):
     users = user_crud.get_all_users(db)
-    logging.info(f'router: retrieved all users')
+    logging.info('router: retrieved all users')
     return users
 
 

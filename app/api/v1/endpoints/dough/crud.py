@@ -28,7 +28,7 @@ def get_dough_by_name(dough_name: str, db: Session):
 
 
 def get_all_doughs(db: Session):
-    logging.info(f'Getting all doughs')
+    logging.info('Getting all doughs')
     return db.query(Dough).all()
 
 
