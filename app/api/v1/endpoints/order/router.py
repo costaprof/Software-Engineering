@@ -115,13 +115,11 @@ def delete_order(order_id: uuid.UUID, db: Session = Depends(get_db)):
         logging.info(f'Increasing stock for pizzas in order ID: {order_id}')
         for pizza in ordered_pizzas:
             stock_ingredients_crud.increase_stock_of_ingredients(pizza.pizza_type, db)
-
     order_beverages = order_crud.get_joined_beverage_quantities_by_order(order_id, db)
     if order_beverages:
         logging.info(f'Increasing stock for beverages in order ID: {order_id}')
         for order_beverage in order_beverages:
             stock_beverage_crud.change_stock_of_beverage(order_beverage.beverage.id, order_beverage.quantity, db)
-
     order_crud.delete_order_by_id(order_id, db)
     logging.info(f'Order ID: {order_id} deleted successfully.')
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -223,6 +221,7 @@ def get_order_beverages(
         logging.warning(f'Order {order_id} not found.')
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
+    order = order_crud.get_order_by_id(order_id, db)
     beverages = order.beverages
     if join:
         logging.info(f'Fetching joined beverage quantities for order {order_id}.')
@@ -250,6 +249,7 @@ def create_order_beverage(
         logging.warning(f'Order {order_id} not found.')
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
+    # Check if new Quantity is valid
     if beverage_quantity.quantity <= 0:
         logging.warning(f'Invalid beverage quantity: {beverage_quantity.quantity}')
         raise HTTPException(status_code=422)
@@ -264,11 +264,10 @@ def create_order_beverage(
         logging.info('Beverage quantity already exists. Redirecting to GET endpoint.')
         url = request.url_for('get_order_beverages', order_id=beverage_quantity_found.order_id)
         return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
-
+    # Change Stock of Beverage if enough is available
     if not stock_beverage_crud.beverage_is_available(beverage_quantity.beverage_id, beverage_quantity.quantity, db):
         logging.warning(f'Insufficient stock for beverage {beverage_quantity.beverage_id}.')
         raise HTTPException(status_code=409, detail='Conflict')
-
     stock_beverage_crud.change_stock_of_beverage(beverage_quantity.beverage_id, -beverage_quantity.quantity, db)
     logging.info(f'Stock updated for beverage {beverage_quantity.beverage_id}.')
     new_beverage_quantity = order_crud.create_beverage_quantity(order, beverage_quantity, db)
@@ -292,6 +291,7 @@ def update_beverage_of_order(
         logging.warning(f'Order {order_id} not found.')
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
+    # Check if new Quantity is valid
     if beverage_quantity.quantity <= 0:
         logging.warning(f'Invalid beverage quantity: {beverage_quantity.quantity}')
         return Response(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
@@ -301,11 +301,9 @@ def update_beverage_of_order(
     if not order_beverage_quantity:
         logging.warning(f'Beverage quantity not found for ID {beverage_id} in order {order_id}.')
         raise HTTPException(status_code=404)
-
     new_quantity = beverage_quantity.quantity
     old_quantity = order_beverage_quantity.quantity
     if not stock_beverage_crud.change_stock_of_beverage(beverage_id, old_quantity - new_quantity, db):
-        logging.warning(f'Insufficient stock for updating beverage {beverage_id}.')
         raise HTTPException(status_code=409, detail='Conflict')
         # Update
     new_order_beverage_quantity = order_crud.update_beverage_quantity_of_order(
@@ -385,6 +383,10 @@ def get_user_of_order(
         logging.warning(f'Order {order_id} not found.')
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
+    order = order_crud.get_order_by_id(order_id, db)
+    if not order:
+        logging.info(f'Order {order_id} not found.')
+        raise HTTPException(status_code=404)
     user = order.user
     logging.info(f'User for order {order_id}: {user.id}')
     return user
