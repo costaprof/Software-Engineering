@@ -18,19 +18,19 @@ def create_user(schema: UserCreateSchema, db: Session):
 
 def get_user_by_username(username: str, db: Session):
     entity = db.query(User).filter(User.username == username).first()
-    logging.info(f'User {entity.username} found')
+    logging.info(f'User {username} found')
     return entity
 
 
 def get_user_by_id(user_id: uuid.UUID, db: Session):
     entity = db.query(User).filter(User.id == user_id).first()
-    logging.info(f'User {entity.id} found')
+    logging.info(f'User {user_id} found')
     return entity
 
 
 def get_all_users(db: Session):
     entities = db.query(User).all()
-    logging.info(f'Users found: {entities}')
+    logging.info('Retrieved all Users')
     return entities
 
 

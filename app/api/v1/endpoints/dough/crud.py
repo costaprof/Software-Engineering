@@ -23,7 +23,7 @@ def get_dough_by_id(dough_id: uuid.UUID, db: Session):
 
 def get_dough_by_name(dough_name: str, db: Session):
     entity = db.query(Dough).filter(Dough.name == dough_name).first()
-    logging.info(f'Dough retrieved with name {entity.name}')
+    logging.info(f'Dough retrieved with name {dough_name}')
     return entity
 
 
@@ -46,6 +46,6 @@ def update_dough(dough: Dough, changed_dough: DoughCreateSchema, db: Session):
 def delete_dough_by_id(dough_id: uuid.UUID, db: Session):
     entity = get_dough_by_id(dough_id, db)
     if entity:
-        logging.info(f'Dough deleted with id {entity.id}')
+        logging.info(f'Dough deleted with id {dough_id}')
         db.delete(entity)
         db.commit()
