@@ -83,9 +83,9 @@ def get_dough(dough_id: uuid.UUID,
     dough = dough_crud.get_dough_by_id(dough_id, db)
 
     if not dough:
-        logging.error(f'router: no dough found: {dough.name}')
+        logging.error(f'router: no dough found with id: {dough_id}')
         raise HTTPException(status_code=404)
-    logging.info(f'router: getting dough: {dough.name}')
+    logging.info(f'router: getting dough with id: {dough_id}')
     return dough
 
 
