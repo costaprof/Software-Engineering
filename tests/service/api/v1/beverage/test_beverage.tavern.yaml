@@ -124,7 +124,10 @@ stages:
       url: http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/beverages/00000000-0000-0000-0000-000000000000
       method: PUT
       json:
-        name: "Sprite"
+        name: "Ungültiges Getränk"
+        price: 2.99
+        description: "Existiert nicht"
+        stock: 10
     response:
       status_code: 404
 
