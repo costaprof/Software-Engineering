@@ -72,5 +72,5 @@ def get_open_orders_of_user(user_id: uuid.UUID, db: Session):
 def get_all_not_completed_orders(db: Session):
     entities = db.query(Order) \
         .filter(Order.order_status != 'COMPLETED').all()
-    logging.info(f'Retrieved all not completed orders')
+    logging.info('Retrieved all not completed orders')
     return entities
