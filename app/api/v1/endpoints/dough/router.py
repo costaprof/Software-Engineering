@@ -94,9 +94,9 @@ def delete_dough(dough_id: uuid.UUID, db: Session = Depends(get_db)):
     dough = dough_crud.get_dough_by_id(dough_id, db)
 
     if not dough:
-        logging.error(f'router: no dough found: {dough.name}')
+        logging.error(f'router: no dough found with ID: {dough_id}')
         raise HTTPException(status_code=404)
 
     dough_crud.delete_dough_by_id(dough_id, db)
-    logging.info(f'router: deleting dough: {dough.name}')
+    logging.info(f'router: deleting dough with ID: {dough_id}')
     return Response(status_code=status.HTTP_204_NO_CONTENT)
