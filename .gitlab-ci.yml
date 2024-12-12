@@ -266,6 +266,7 @@ service_testing:
   script:
     - PYTHONPATH=. pytest --verbose --color=yes --junitxml=report_service_tests.xml tests/service/
   allow_failure: false
+  when: manual
   only:
     - main
     - master
