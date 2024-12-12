@@ -1,5 +1,6 @@
 import uuid
 from typing import List, TypeVar
+import logging
 
 from fastapi import APIRouter, Depends, Request, Response, status, HTTPException
 from fastapi.responses import RedirectResponse
@@ -29,7 +30,9 @@ def get_db():
 
 @router.get('', response_model=List[PizzaTypeSchema], tags=['pizza_type'])
 def get_all_pizza_types(db: Session = Depends(get_db)):
+    logging.info('Fetching all pizza types.')
     pizza_types = pizza_type_crud.get_all_pizza_types(db)
+    logging.info(f'{len(pizza_types)} pizza types retrieved.')
     return pizza_types
 
 
@@ -38,17 +41,21 @@ def create_pizza_type(
         pizza_type: PizzaTypeCreateSchema, request: Request,
         response: Response, db: Session = Depends(get_db),
 ):
+    logging.info(f'Attempting to create a new pizza type: {pizza_type.dict()}')
     pizza_type_found = pizza_type_crud.get_pizza_type_by_name(pizza_type.name, db)
 
     if pizza_type_found:
+        logging.warning(f'Pizza type with name {pizza_type.name} already exists.')
         url = request.url_for('get_pizza_type', pizza_type_id=pizza_type_found.id)
         return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
 
     dough = dough_crud.get_dough_by_id(pizza_type.dough_id, db)
     if not dough:
-        raise HTTPException(status_code=404, detail='Item not found')
+        logging.error(f'Dough with ID {pizza_type.dough_id} not found.')
+        raise HTTPException(status_code=404)
 
     new_pizza_type = pizza_type_crud.create_pizza_type(pizza_type, db)
+    logging.info(f'Pizza type {pizza_type.name} created successfully.')
     response.status_code = status.HTTP_201_CREATED
     return new_pizza_type
 
@@ -61,23 +68,28 @@ def update_pizza_type(
         response: Response,
         db: Session = Depends(get_db),
 ):
+    logging.info(f'Attempting to update pizza type with ID {pizza_type_id}.')
     pizza_type_found = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
     updated_pizza_type = None
 
     if pizza_type_found:
         if pizza_type_found.name == changed_pizza_type.name:
             pizza_type_crud.update_pizza_type(pizza_type_found, changed_pizza_type, db)
+            logging.info(f'Pizza type with ID {pizza_type_id} updated successfully.')
             return Response(status_code=status.HTTP_204_NO_CONTENT)
         else:
             pizza_type_name_found = pizza_type_crud.get_pizza_type_by_name(changed_pizza_type.name, db)
             if pizza_type_name_found:
                 url = request.url_for('get_pizza_type', pizza_type_id=pizza_type_name_found.id)
+                logging.info(f'Pizza type name {pizza_type_id} found, returning response.')
                 return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
             else:
                 updated_pizza_type = pizza_type_crud.create_pizza_type(changed_pizza_type, db)
+                logging.info(f'Pizza type with ID {pizza_type_id} updated to new name {changed_pizza_type.name}.')
                 response.status_code = status.HTTP_201_CREATED
     else:
-        raise HTTPException(status_code=404, detail='Item not found')
+        logging.error(f'Pizza type with ID {pizza_type_id} not found.')
+        raise HTTPException(status_code=404)
 
     return updated_pizza_type
 
@@ -87,11 +99,13 @@ def get_pizza_type(
         pizza_type_id: uuid.UUID,
         db: Session = Depends(get_db),
 ):
+    logging.info(f'Fetching pizza type with ID {pizza_type_id}.')
     pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
 
     if not pizza_type:
-        raise HTTPException(status_code=404, detail='Item not found')
-
+        logging.error(f'Pizza type with ID {pizza_type_id} not found.')
+        raise HTTPException(status_code=404)
+    logging.info(f'Pizza type retrieved: {pizza_type}')
     return pizza_type
 
 
@@ -102,9 +116,11 @@ def delete_pizza_type(pizza_type_id: uuid.UUID,
     pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
 
     if not pizza_type:
-        raise HTTPException(status_code=404, detail='Item not found')
+        logging.error(f'Pizza type with ID {pizza_type_id} not found.')
+        raise HTTPException(status_code=404)
 
     pizza_type_crud.delete_pizza_type_by_id(pizza_type_id, db)
+    logging.info(f'Pizza type with ID {pizza_type_id} deleted successfully.')
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -133,7 +149,7 @@ def get_pizza_type_toppings(
     pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
 
     if not pizza_type:
-        raise HTTPException(status_code=404, detail='Item not found')
+        raise HTTPException(status_code=404)
 
     toppings = pizza_type.toppings
     if join:
@@ -157,10 +173,10 @@ def create_pizza_type_topping(
 ):
     pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
     if not pizza_type:
-        raise HTTPException(status_code=404, detail='Item not found')
+        raise HTTPException(status_code=404)
 
     if not topping_crud.get_topping_by_id(topping_quantity.topping_id, db):
-        raise HTTPException(status_code=404, detail='Item not found')
+        raise HTTPException(status_code=404)
 
     topping_quantity_found = pizza_type_crud.get_topping_quantity_by_id(pizza_type_id, topping_quantity.topping_id, db)
     if topping_quantity_found:
@@ -184,7 +200,7 @@ def get_pizza_type_dough(
     pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
 
     if not pizza_type:
-        raise HTTPException(status_code=404, detail='Item not found')
+        raise HTTPException(status_code=404)
 
     dough = pizza_type.dough
 
