@@ -48,9 +48,9 @@ def update_user(user: User, changed_user: UserCreateSchema, db: Session):
 def delete_user_by_id(user_id: uuid.UUID, db: Session):
     entity = get_user_by_id(user_id, db)
     if entity:
+        logging.info(f"User {entity.id} deleted")
         db.delete(entity)
         db.commit()
-    logging.info(f"User {entity.id} deleted")
 
 
 def get_order_history_of_user(user_id: uuid.UUID, db: Session):
