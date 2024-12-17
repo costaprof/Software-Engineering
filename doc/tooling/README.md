@@ -71,14 +71,22 @@ If you like it convenient: Add a button for flake8 to your toolbar!
 # GrayLog
 
 - What is the purpose of GrayLog?
-
+  - It serves the purpose of having a centralized Platform for containg logs. These can be collected, analysed and visualized.
 - What logging levels are available?
-
+  - DEBUG (Verbose): Detailed info for debugging.
+  - INFO: General information.
+  - WARNING: Indicates a potential issue.
+  - ERROR: A serious issue preventing a task.
+  - FATAL: A fatal error which stop the program unexpected.
 - What is the default logging level?
-
+  - INFo
 - Give 3-4 examples for logging commands in Python:
-  ```python
-
+  ```python  
+  import logging
+  
+  logging.info("Info message")
+  logging.warning("Warning message")
+  logging.error("Error message")
   ```
 
 # SonarQube
