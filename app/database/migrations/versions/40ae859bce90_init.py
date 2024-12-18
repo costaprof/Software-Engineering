@@ -76,7 +76,7 @@ def upgrade():
     sa.Column('id', sa.Uuid(), nullable=False),
     sa.Column('name', sa.String(), nullable=False),
     sa.Column('price', sa.Numeric(precision=10, scale=2), nullable=False),
-    sa.Column('description', sa.String(length=30), nullable=False),
+    sa.Column('description', sa.String(), nullable=False),
     sa.Column('dough_id', sa.Uuid(), nullable=False),
     sa.Column('type', sa.String(), nullable=True),
     sa.ForeignKeyConstraint(['dough_id'], ['dough.id'], ),
