@@ -1,8 +1,8 @@
 import uuid
 import logging
-from typing import List, Optional, TypeVar
+from typing import List, Optional, TypeVar, Literal
 
-from fastapi import APIRouter, Depends, Request, Response, status, HTTPException
+from fastapi import APIRouter, Depends, Request, Response, status, HTTPException, Query
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
@@ -23,6 +23,7 @@ from app.api.v1.endpoints.order.schemas \
             OrderCreateSchema)
 from app.api.v1.endpoints.user.schemas import UserSchema
 from app.database.connection import SessionLocal
+from app.database.models import OrderStatus, Order
 
 router = APIRouter()
 
@@ -37,9 +38,21 @@ def get_db():
 
 @router.get('', response_model=List[OrderSchema], tags=['order'])
 def get_all_orders(
+        order_status: Optional[str] = Query(None, description='The status of the orders to filter.'
+                                                              ' Possible values are: '
+                                                              'transmitted, preparing, in_delivery, completed.'),
         db: Session = Depends(get_db),
 ):
-    orders = order_crud.get_all_orders(db)
+    if order_status:
+        order_status = order_status.upper()
+        if order_status not in [order_status_temp.value for order_status_temp in OrderStatus]:
+            logging.warning(f'Unprocessable parameter for order_status with value: {order_status}')
+            raise HTTPException(status_code=422, detail='Unprocessable order_status')
+
+    orders = order_crud.get_all_orders(db, order_status)
+    if not order_status:
+        order_status = 'NO PARAMETER ENTERED'
+    logging.info(f'Returned all orders with parameter of value: {order_status}')
     return orders
 
 

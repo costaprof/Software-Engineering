@@ -1,6 +1,6 @@
 import uuid
 import logging
-from typing import List
+from typing import List, Optional
 from decimal import Decimal
 
 from sqlalchemy import func
@@ -35,8 +35,11 @@ def get_order_by_id(order_id: uuid.UUID, db: Session):
     return entity
 
 
-def get_all_orders(db: Session):
-    entities = db.query(Order).all()
+def get_all_orders(db: Session, order_status: Optional[str] = None):
+    if order_status:
+        entities = db.query(Order).filter(Order.order_status == order_status).all()
+    else:
+        entities = db.query(Order).all()
     logging.info(f'Found {len(entities)} orders')
     return entities
 
