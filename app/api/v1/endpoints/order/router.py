@@ -1,6 +1,6 @@
 import uuid
 import logging
-from typing import List, Optional, TypeVar, Literal
+from typing import List, Optional, TypeVar
 
 from fastapi import APIRouter, Depends, Request, Response, status, HTTPException, Query
 from fastapi.responses import RedirectResponse
@@ -23,7 +23,7 @@ from app.api.v1.endpoints.order.schemas \
             OrderCreateSchema)
 from app.api.v1.endpoints.user.schemas import UserSchema
 from app.database.connection import SessionLocal
-from app.database.models import OrderStatus, Order
+from app.database.models import OrderStatus
 
 router = APIRouter()
 
@@ -119,6 +119,37 @@ def get_order(
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
     return order
+
+
+@router.put('/{order_id}', response_model=OrderSchema, tags=['order'])
+def update_order(
+        order_id: uuid.UUID,
+        order_status: Optional[str] = Query(None, description='The new status of the order.'),
+        db: Session = Depends(get_db),
+):
+    order = order_crud.get_order_by_id(order_id, db)
+    if not order:
+        logging.warning(f'Order with id {order_id} not found')
+        return Response(status_code=status.HTTP_404_NOT_FOUND)
+
+    # Check if order_status is valid
+    if not order_status:
+        logging.warning('No value for parameter order_status was entered')
+        return Response(status_code=status.HTTP_400_BAD_REQUEST)
+    else:
+        order_status = order_status.upper()
+        if order_status not in [order_status_temp.value for order_status_temp in OrderStatus]:
+            logging.warning(f'Unprocessable parameter for order_status with value: {order_status}')
+            return Response(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
+
+    # Update the order
+    new_order_status = order_crud.update_order_status(order, OrderStatus[order_status].value, db)
+    if new_order_status:
+        logging.info(f'Order status updated with value: {order_status}')
+        return new_order_status
+    else:
+        logging.warning(f'Failed to update order status with value: {order_status}')
+        return Response(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
 
 
 @router.delete('/{order_id}', response_model=None, tags=['order'])
