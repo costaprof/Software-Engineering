@@ -45,6 +45,7 @@ def test_order_create_read_delete(db):
     test_beverage_price = Decimal('1')
     test_beverage_description = 'test_beverage_description'
     test_beverage_stock = Decimal('10')
+    test_order_status = 'PREPARING'
 
     beverage = BeverageCreateSchema(name=test_beverage_name,
                                     price=test_beverage_price,
@@ -80,6 +81,11 @@ def test_order_create_read_delete(db):
     # Assert: Correct order was stored in database
     assert read_order.id == created_order_id
     assert read_order.user_id == test_user_id
+
+    # Assert: order_status was set correctly
+    order_crud.update_order_status(db_order, test_order_status.value, db)
+    assert db_order.order_status == test_order_status
+
     test_quantity = order_crud.get_beverage_quantity_by_id(created_order_id, created_beverage_id, db).quantity
     assert (test_quantity == test_order_beverage_quantity)
 
