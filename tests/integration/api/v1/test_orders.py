@@ -11,6 +11,8 @@ from app.api.v1.endpoints.order.schemas import OrderBeverageQuantityCreateSchema
 from app.database.connection import SessionLocal
 from decimal import Decimal
 
+from tests.unit.api.v1.test_order_schemas import OrderStatus
+
 
 @pytest.fixture(scope='module')
 def db():
@@ -83,7 +85,7 @@ def test_order_create_read_delete(db):
     assert read_order.user_id == test_user_id
 
     # Assert: order_status was set correctly
-    order_crud.update_order_status(db_order, test_order_status.value, db)
+    order_crud.update_order_status(db_order, OrderStatus[test_order_status].value, db)
     assert db_order.order_status == test_order_status
 
     test_quantity = order_crud.get_beverage_quantity_by_id(created_order_id, created_beverage_id, db).quantity
