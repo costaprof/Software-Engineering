@@ -142,15 +142,11 @@ def update_order(
         logging.warning(f'Unprocessable parameter for order_status with value: {order_status}')
         return Response(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
 
-    if order.order_status.value == order_status:
-        logging.info(f'Order with id {order_id} already has order_status {order_status}')
-        return Response(status_code=status.HTTP_204_NO_CONTENT)
-
     # Update the order
     new_order_status = order_crud.update_order_status(order, OrderStatus[order_status].value, db)
     if new_order_status:
         logging.info(f'Order status updated with value: {order_status}')
-        return new_order_status
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
     else:
         logging.warning(f'Failed to update order status with value: {order_status}')
         return Response(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
