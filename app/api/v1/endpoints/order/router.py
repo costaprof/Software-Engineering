@@ -136,11 +136,15 @@ def update_order(
     if not order_status:
         logging.warning('No value for parameter order_status was entered')
         return Response(status_code=status.HTTP_400_BAD_REQUEST)
-    else:
-        order_status = order_status.upper()
-        if order_status not in [order_status_temp.value for order_status_temp in OrderStatus]:
-            logging.warning(f'Unprocessable parameter for order_status with value: {order_status}')
-            return Response(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
+
+    order_status = order_status.upper()
+    if order_status not in [order_status_temp.value for order_status_temp in OrderStatus]:
+        logging.warning(f'Unprocessable parameter for order_status with value: {order_status}')
+        return Response(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
+
+    if order.order_status.value == order_status:
+        logging.info(f'Order with id {order_id} already has order_status {order_status}')
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     # Update the order
     new_order_status = order_crud.update_order_status(order, OrderStatus[order_status].value, db)
