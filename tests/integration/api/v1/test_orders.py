@@ -1,6 +1,7 @@
 import pytest
 
 import app.api.v1.endpoints.order.crud as order_crud
+from app.api.v1.endpoints.order.address.schemas import AddressCreateSchema
 from app.api.v1.endpoints.order.crud import get_price_of_order
 from app.api.v1.endpoints.order.schemas import OrderCreateSchema
 import app.api.v1.endpoints.user.crud as user_crud
@@ -64,8 +65,20 @@ def test_order_create_read_delete(db):
 
     number_of_orders_before = len(order_crud.get_all_orders(db))
 
+    # Act: Create AddressSchema
+    address = AddressCreateSchema(
+        street=test_address.get('street'),
+        post_code=test_address.get('post_code'),
+        house_number=test_address.get('house_number'),
+        country=test_address.get('country'),
+        town=test_address.get('town'),
+        first_name=test_address.get('first_name'),
+        last_name=test_address.get('last_name'),
+
+    )
+
     # Arrange: Instantiate a new order object
-    order = OrderCreateSchema(address=test_address,
+    order = OrderCreateSchema(address=address,
                               user_id=test_user_id)
 
     # Act: Add order to database
