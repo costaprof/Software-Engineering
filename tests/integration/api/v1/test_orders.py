@@ -124,7 +124,6 @@ def test_order_create_read_delete(db):
     assert updated_address.first_name == updated_test_address_schema.first_name
     assert updated_address.last_name == updated_test_address_schema.last_name
 
-
     # Assert: One more order in database
     orders = order_crud.get_all_orders(db)
     assert len(orders) == number_of_orders_before + 1
