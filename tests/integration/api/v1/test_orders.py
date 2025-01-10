@@ -1,6 +1,7 @@
 import pytest
 
 import app.api.v1.endpoints.order.crud as order_crud
+import app.api.v1.endpoints.order.address.crud as address_crud
 from app.api.v1.endpoints.order.address.schemas import AddressCreateSchema
 from app.api.v1.endpoints.order.crud import get_price_of_order
 from app.api.v1.endpoints.order.schemas import OrderCreateSchema
@@ -66,7 +67,7 @@ def test_order_create_read_delete(db):
     number_of_orders_before = len(order_crud.get_all_orders(db))
 
     # Act: Create AddressSchema
-    address = AddressCreateSchema(
+    address_schema = AddressCreateSchema(
         street=test_address.get('street'),
         post_code=test_address.get('post_code'),
         house_number=test_address.get('house_number'),
@@ -74,8 +75,9 @@ def test_order_create_read_delete(db):
         town=test_address.get('town'),
         first_name=test_address.get('first_name'),
         last_name=test_address.get('last_name'),
-
     )
+
+    address = address_crud.create_address(address_schema, db)
 
     # Arrange: Instantiate a new order object
     order = OrderCreateSchema(address=address,
@@ -84,6 +86,33 @@ def test_order_create_read_delete(db):
     # Act: Add order to database
     db_order = order_crud.create_order(order, db)
     created_order_id = db_order.id
+
+    # Assert: Renaming Address
+
+    updated_test_address = {
+        'street': 'Yesstreet',
+        'post_code': Decimal(12345),
+        'house_number': Decimal(11),
+        'country': 'Nirgendwo',
+        'town': 'Irgendwo',
+        'first_name': 'Dünn',
+        'last_name': 'Peter',
+    }
+
+    updated_test_address_schema = AddressCreateSchema(
+        street=updated_test_address.get('street'),
+        post_code=updated_test_address.get('post_code'),
+        house_number=updated_test_address.get('house_number'),
+        country=updated_test_address.get('country'),
+        town=updated_test_address.get('town'),
+        first_name=updated_test_address.get('first_name'),
+        last_name=updated_test_address.get('last_name'),
+    )
+    address_crud.update_address(address, updated_test_address_schema, db)
+
+    updated_address = address_crud.get_address_by_id(address.id, db)
+
+    assert updated_address.street == updated_test_address_schema.street
 
     # Assert: One more order in database
     orders = order_crud.get_all_orders(db)
