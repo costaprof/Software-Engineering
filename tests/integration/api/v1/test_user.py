@@ -36,6 +36,19 @@ def test_user_create_read_delete(db):
     assert read_user.id == created_user_id
     assert read_user.username == new_user_name
 
+    # Arrange: Updated new Username
+    updated_user_name = 'updated_name'
+
+    # Act: Update Username
+    updated_user = UserCreateSchema(username=updated_user_name)
+    user_crud.update_user(db_user, updated_user, db)
+
+    # Assert: Username updated
+    assert updated_user_name == user_crud.get_user_by_id(created_user_id, db).username
+
+    # Assert: Get User by Username
+    assert user_crud.get_user_by_username(updated_user.username, db) == db_user
+
     # Act: Delete user
     user_crud.delete_user_by_id(created_user_id, db)
 
