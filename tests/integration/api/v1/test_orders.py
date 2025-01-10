@@ -157,11 +157,11 @@ def test_order_create_read_delete(db):
     assert (get_price_of_order(created_order_id, db) == updated_beverage_quantity * test_beverage_price)
 
     # Act: Delete Beverage from Order
-    order_beverage_count = order_crud.get_joined_beverage_quantities_by_order(created_order_id, db)
+    order_beverage_count = len(order_crud.get_joined_beverage_quantities_by_order(created_order_id, db))
     order_crud.delete_beverage_from_order(created_order_id, created_beverage_id, db)
 
     # Assert: Correct amount of beverages
-    assert order_beverage_count == order_crud.get_joined_beverage_quantities_by_order(created_order_id, db) - 1
+    assert order_beverage_count == len(order_crud.get_joined_beverage_quantities_by_order(created_order_id, db)) - 1
 
     # Act: Delete order
     order_crud.delete_order_by_id(created_order_id, db)
