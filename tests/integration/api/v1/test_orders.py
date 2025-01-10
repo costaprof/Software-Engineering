@@ -77,7 +77,12 @@ def test_order_create_read_delete(db):
         last_name=test_address.get('last_name'),
     )
 
+    # Act: Get Address Counts
+    number_of_addresses_before = len(address_crud.get_all_addresses(db))
+
+    # Arrange: Instantiate a new address object
     address = address_crud.create_address(address_schema, db)
+    address_id = address.id
 
     # Arrange: Instantiate a new order object
     order = OrderCreateSchema(address=address,
@@ -88,7 +93,6 @@ def test_order_create_read_delete(db):
     created_order_id = db_order.id
 
     # Arrange: Create updated Address
-
     updated_test_address = {
         'street': 'Yesstreet',
         'post_code': Decimal(12345),
@@ -110,12 +114,10 @@ def test_order_create_read_delete(db):
     )
 
     # Act: Update Address
-
     address_crud.update_address(address, updated_test_address_schema, db)
     updated_address = address_crud.get_address_by_id(address.id, db)
 
     # Assert: Address updated
-
     assert updated_address.street == updated_test_address_schema.street
     assert updated_address.post_code == updated_test_address_schema.post_code
     assert updated_address.house_number == updated_test_address_schema.house_number
@@ -164,3 +166,4 @@ def test_order_create_read_delete(db):
     # Delete: Temporary user and beverage
     user_crud.delete_user_by_id(test_user_id, db)
     beverage_crud.delete_beverage_by_id(created_beverage_id, db)
+    address_crud.delete_address_by_id(address_id,db)
