@@ -45,7 +45,7 @@ def test_pizza_type_create_read_update_delete(db):
     )
 
     # Act: Get Number of Pizza Types
-    number_of_pizza_types_before = pizza_type_crud.get_all_pizza_types(db)
+    number_of_pizza_types_before = len(pizza_type_crud.get_all_pizza_types(db))
 
     # Act: Create Pizza Type
     db_pizza_type = pizza_type_crud.create_pizza_type(pizza_type_schema, db)
