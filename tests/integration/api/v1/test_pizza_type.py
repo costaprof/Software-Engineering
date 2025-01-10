@@ -28,7 +28,7 @@ def test_pizza_type_create_read_update_delete(db):
     )
 
     # Act: create dough
-    dough = dough_crud.create_dough(dough,db)
+    dough = dough_crud.create_dough(dough, db)
     dough_id = dough.id
 
     # Arrange: Define Pizza
