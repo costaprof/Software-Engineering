@@ -84,6 +84,9 @@ def test_order_create_read_delete(db):
     address = address_crud.create_address(address_schema, db)
     address_id = address.id
 
+    # Assert: Number of Addresses increased by 1
+    assert len(address_crud.get_all_addresses(db)) == number_of_addresses_before + 1
+
     # Arrange: Instantiate a new order object
     order = OrderCreateSchema(address=address,
                               user_id=test_user_id)
@@ -152,8 +155,16 @@ def test_order_create_read_delete(db):
     assert (updated_test_quantity == updated_beverage_quantity)
 
     assert (get_price_of_order(created_order_id, db) == updated_beverage_quantity * test_beverage_price)
+
     # Act: Delete order
     order_crud.delete_order_by_id(created_order_id, db)
+
+    # Act: Delete Address
+    address_crud.delete_address_by_id(address_id, db)
+
+    # Assert: Correct number of address in database after deletion
+    all_address = address_crud.get_all_addresses(db)
+    assert len(all_address) == number_of_addresses_before
 
     # Assert: Correct number of orders in database after deletion
     orders = order_crud.get_all_orders(db)
@@ -163,7 +174,10 @@ def test_order_create_read_delete(db):
     deleted_order = order_crud.get_order_by_id(created_order_id, db)
     assert deleted_order is None
 
+    # Assert: Correct Address was deleted from database
+    deleted_address = address_crud.get_address_by_id(address_id, db)
+    assert deleted_address is None
+
     # Delete: Temporary user and beverage
     user_crud.delete_user_by_id(test_user_id, db)
     beverage_crud.delete_beverage_by_id(created_beverage_id, db)
-    address_crud.delete_address_by_id(address_id,db)
