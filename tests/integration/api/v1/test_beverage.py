@@ -44,6 +44,27 @@ def test_beverage_create_read_delete(db):
     assert read_beverage.id == created_beverage_id
     assert read_beverage.name == test_beverage_name
 
+    # Arrange: Create update Beverage
+    updated_test_beverage_name = 'updated_test_beverage'
+    updated_test_beverage_price = Decimal('3')
+    updated_test_beverage_description = 'upated_test_beverage_description'
+    updated_test_beverage_stock = Decimal('4')
+
+    updated_beverage_schema = BeverageCreateSchema(name=updated_test_beverage_name,
+                                    price=updated_test_beverage_price,
+                                    description=updated_test_beverage_description,
+                                    stock=updated_test_beverage_stock)
+
+    # Act: Update Beverage
+    beverage_crud.update_beverage(read_beverage, updated_beverage_schema, db)
+
+    # Assert: Check if correct Beverage has been updated
+    updated_beverage = beverage_crud.get_beverage_by_id(created_beverage_id, db)
+    assert updated_beverage.name == updated_test_beverage_name
+    assert updated_beverage.price == updated_test_beverage_price
+    assert updated_beverage.description == updated_test_beverage_description
+    assert updated_beverage.stock == updated_test_beverage_stock
+
     # Act: Delete beverage
     beverage_crud.delete_beverage_by_id(created_beverage_id, db)
 
