@@ -65,6 +65,12 @@ def test_beverage_create_read_delete(db):
     assert updated_beverage.description == updated_test_beverage_description
     assert updated_beverage.stock == updated_test_beverage_stock
 
+    # Act: Get Beverage by Name
+    beverage_by_name = beverage_crud.get_beverage_by_name(updated_test_beverage_name, db)
+
+    # Assert: Beverage by Name is the same
+    assert beverage_by_name == updated_beverage
+
     # Act: Delete beverage
     beverage_crud.delete_beverage_by_id(created_beverage_id, db)
 
