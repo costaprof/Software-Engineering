@@ -45,7 +45,7 @@ RUN adduser --disabled-password --gecos '' --home "${HOME}" --uid "${USER_ID}" -
 USER ${USER}
 WORKDIR ${HOME}
 
-RUN pip install --user poetry
+RUN pip install --user poetry==1.8.5
 
 COPY --chown=${USER_ID}:${GROUP_ID} ./pyproject.toml ./poetry.lock ${HOME}/
 
