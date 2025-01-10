@@ -87,7 +87,7 @@ def test_order_create_read_delete(db):
     db_order = order_crud.create_order(order, db)
     created_order_id = db_order.id
 
-    # Assert: Renaming Address
+    # Arrange: Create updated Address
 
     updated_test_address = {
         'street': 'Yesstreet',
@@ -108,11 +108,22 @@ def test_order_create_read_delete(db):
         first_name=updated_test_address.get('first_name'),
         last_name=updated_test_address.get('last_name'),
     )
-    address_crud.update_address(address, updated_test_address_schema, db)
 
+    # Act: Update Address
+
+    address_crud.update_address(address, updated_test_address_schema, db)
     updated_address = address_crud.get_address_by_id(address.id, db)
 
+    # Assert: Address updated
+
     assert updated_address.street == updated_test_address_schema.street
+    assert updated_address.post_code == updated_test_address_schema.post_code
+    assert updated_address.house_number == updated_test_address_schema.house_number
+    assert updated_address.country == updated_test_address_schema.country
+    assert updated_address.town == updated_test_address_schema.town
+    assert updated_address.first_name == updated_test_address_schema.first_name
+    assert updated_address.last_name == updated_test_address_schema.last_name
+
 
     # Assert: One more order in database
     orders = order_crud.get_all_orders(db)
