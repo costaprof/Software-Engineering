@@ -51,9 +51,9 @@ def test_beverage_create_read_delete(db):
     updated_test_beverage_stock = Decimal('4')
 
     updated_beverage_schema = BeverageCreateSchema(name=updated_test_beverage_name,
-                                    price=updated_test_beverage_price,
-                                    description=updated_test_beverage_description,
-                                    stock=updated_test_beverage_stock)
+                                                   price=updated_test_beverage_price,
+                                                   description=updated_test_beverage_description,
+                                                   stock=updated_test_beverage_stock)
 
     # Act: Update Beverage
     beverage_crud.update_beverage(read_beverage, updated_beverage_schema, db)
