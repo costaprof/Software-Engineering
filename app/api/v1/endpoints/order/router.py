@@ -124,7 +124,9 @@ def get_order(
 @router.put('/{order_id}', response_model=OrderSchema, tags=['order'])
 def update_order(
         order_id: uuid.UUID,
-        order_status: Optional[str] = Query(None, description='The new status of the order.'),
+        order_status: Optional[str] = Query(None, description='The new status of the order.'
+                                                              ' Possible values are: '
+                                                              'transmitted, preparing, in_delivery, completed.'),
         db: Session = Depends(get_db),
 ):
     order = order_crud.get_order_by_id(order_id, db)
