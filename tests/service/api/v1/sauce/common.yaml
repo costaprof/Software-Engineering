@@ -1,0 +1,7 @@
+---
+
+name: Common
+description: common test information
+
+variables:
+  sauce_name: "Cheesy cheese Tomato"
