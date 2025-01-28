@@ -75,6 +75,18 @@ class Topping(Base):
             % (self.id, self.name, self.price, self.description, self.stock)
 
 
+class Sauce(Base):
+    __tablename__ = 'sauce'
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    name: Mapped[str] = mapped_column(unique=True, nullable=False)
+    price: Mapped[decimal.Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    description: Mapped[str] = mapped_column(nullable=False, default='')
+
+    def __repr__(self):
+        return "Sauce(id='%s', name='%s', price='%s', description='%s')" \
+            % (self.id, self.name, self.price, self.description)
+
 class Dough(Base):
     __tablename__ = 'dough'
 
