@@ -84,9 +84,6 @@ class Sauce(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     name: Mapped[str] = mapped_column(unique=True, nullable=False)
-    price: Mapped[decimal.Decimal] = mapped_column(Numeric(10, 2), nullable=False)
-    description: Mapped[str] = mapped_column(nullable=False, default='')
-    stock: Mapped[int] = mapped_column(CheckConstraint('stock >= 0'), nullable=False)  # NOSONAR
 
     def __repr__(self):
         return "Sauce(id='%s', name='%s', price='%s', description='%s', stock='%s')" \
