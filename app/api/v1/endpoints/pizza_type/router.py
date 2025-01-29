@@ -16,6 +16,7 @@ from app.api.v1.endpoints.pizza_type.schemas import \
     PizzaTypeSchema, \
     PizzaTypeCreateSchema, \
     PizzaTypeToppingQuantityCreateSchema
+from app.api.v1.endpoints.sauce.schemas import SauceSchema
 from app.database.connection import SessionLocal
 
 router = APIRouter()
@@ -206,3 +207,22 @@ def get_pizza_type_dough(
     dough = pizza_type.dough
 
     return dough
+
+@router.get(
+    '/{pizza_type_id}/sauce',
+    response_model=SauceSchema,
+    tags=['pizza_type'],
+)
+def get_pizza_type_sauce(
+        pizza_type_id: uuid.UUID,
+        response: Response,
+        db: Session = Depends(get_db),
+):
+    pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
+
+    if not pizza_type:
+        raise HTTPException(status_code=404)
+
+    sauce = pizza_type.sauce
+
+    return sauce
