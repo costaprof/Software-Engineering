@@ -2,10 +2,11 @@ import uuid
 import logging
 
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 from app.api.v1.endpoints.pizza_type.schemas import \
     PizzaTypeCreateSchema, \
     PizzaTypeToppingQuantityCreateSchema
-from app.database.models import PizzaType, PizzaTypeToppingQuantity
+from app.database.models import PizzaType, PizzaTypeToppingQuantity, Order, Pizza, OrderStatus
 
 
 def create_pizza_type(schema: PizzaTypeCreateSchema, db: Session):
@@ -106,3 +107,24 @@ def get_joined_topping_quantities_by_pizza_type(
         .filter(PizzaTypeToppingQuantity.pizza_type_id == pizza_type_id)
     logging.info(f'{entities.count()} topping quantities retrieved for pizza type {pizza_type_id}')
     return entities.all()
+
+def can_delete_sauce(sauce_id: uuid.UUID, db: Session) -> bool:
+    pizza_types_stmt = select(PizzaType).where(PizzaType.sauce_id == sauce_id)
+    pizza_types = db.execute(pizza_types_stmt).scalars().all()
+
+    if not pizza_types:
+        return True
+
+    pizza_type_ids = [pt.id for pt in pizza_types]
+
+    order_stmt = (
+        select(Order)
+        .join(Pizza, Order.id == Pizza.order_id)
+        .where(
+            Pizza.pizza_type_id.in_(pizza_type_ids),
+            Order.order_status != OrderStatus.COMPLETED
+        )
+    )
+    open_orders = db.execute(order_stmt).scalars().all()
+
+    return len(open_orders) == 0

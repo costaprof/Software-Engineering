@@ -1,5 +1,5 @@
 import uuid
-from typing import List, TypeVar
+from typing import List, TypeVar, Union
 import logging
 
 from fastapi import APIRouter, Depends, Request, Response, status, HTTPException
@@ -9,12 +9,14 @@ from sqlalchemy.orm import Session
 import app.api.v1.endpoints.dough.crud as dough_crud
 import app.api.v1.endpoints.pizza_type.crud as pizza_type_crud
 import app.api.v1.endpoints.topping.crud as topping_crud
+import app.api.v1.endpoints.sauce.crud as sauce_crud
 from app.api.v1.endpoints.dough.schemas import DoughSchema
 from app.api.v1.endpoints.pizza_type.schemas import \
     JoinedPizzaTypeQuantitySchema, \
     PizzaTypeSchema, \
     PizzaTypeCreateSchema, \
     PizzaTypeToppingQuantityCreateSchema
+from app.api.v1.endpoints.sauce.schemas import SauceSchema
 from app.database.connection import SessionLocal
 
 router = APIRouter()
@@ -205,3 +207,25 @@ def get_pizza_type_dough(
     dough = pizza_type.dough
 
     return dough
+
+@router.get(
+    '/{pizza_type_id}/sauce',
+    response_model=Union[SauceSchema, str],
+    tags=['pizza_type'],
+)
+def get_pizza_type_sauce(
+        pizza_type_id: uuid.UUID,
+        response: Response,
+        db: Session = Depends(get_db),
+):
+    pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
+
+    if not pizza_type:
+        raise HTTPException(status_code=404)
+
+    sauce = pizza_type.sauce
+
+    if not sauce:
+        return "Tomato Sauce"
+
+    return sauce

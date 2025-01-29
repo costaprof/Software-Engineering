@@ -33,6 +33,10 @@ class PizzaType(Base):
 
     dough_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('dough.id'), nullable=False)
     dough: Mapped['Dough'] = relationship()
+
+    sauce_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('sauce.id'), nullable=True)
+    sauce: Mapped['Sauce'] = relationship()
+
     toppings: Mapped[List['PizzaTypeToppingQuantity']] = relationship(cascade='all, delete-orphan',  # NOSONAR
                                                                       back_populates='pizza_type')  # NOSONAR
     type: Mapped[str] = mapped_column(nullable=True)
@@ -43,8 +47,8 @@ class PizzaType(Base):
     }
 
     def __repr__(self):
-        return "PizzaType(id='%s', name='%s', price='%s', description='%s', type='%s')" \
-            % (self.id, self.name, self.price, self.description, self.type)
+        return "PizzaType(id='%s', name='%s', price='%s', description='%s', sauce='%s', type='%s')" \
+            % (self.id, self.name, self.price, self.description, self.sauce, self.type)
 
 
 class PizzaTypeToppingQuantity(Base):
@@ -70,6 +74,7 @@ class Topping(Base):
     description: Mapped[str] = mapped_column(nullable=False, default='')
     stock: Mapped[int] = mapped_column(CheckConstraint('stock >= 0'), nullable=False)  # NOSONAR
 
+
     def __repr__(self):
         return "Topping(id='%s', name='%s', price='%s', description='%s', stock='%s')" \
             % (self.id, self.name, self.price, self.description, self.stock)
@@ -82,10 +87,11 @@ class Sauce(Base):
     name: Mapped[str] = mapped_column(unique=True, nullable=False)
     price: Mapped[decimal.Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     description: Mapped[str] = mapped_column(nullable=False, default='')
+    stock: Mapped[int] = mapped_column(CheckConstraint('stock >= 0'), nullable=False)  # NOSONAR
 
     def __repr__(self):
-        return "Sauce(id='%s', name='%s', price='%s', description='%s')" \
-            % (self.id, self.name, self.price, self.description)
+        return "Sauce(id='%s', name='%s', price='%s', description='%s', stock='%s')" \
+            % (self.id, self.name, self.price, self.description, self.stock)
 
 class Dough(Base):
     __tablename__ = 'dough'
