@@ -92,11 +92,14 @@ def get_sauce(sauce_id: uuid.UUID, response: Response, db: Session = Depends(get
 @router.delete('/{sauce_id}', response_model=None, tags=['sauce'])
 def delete_sauce(sauce_id: uuid.UUID, db: Session = Depends(get_db)):
     logging.info(f'Attempting to delete sauce with ID {sauce_id}.')
-    sauce = sauce_crud.get_sauce_by_id(sauce_id, db)
+    was_deleted = sauce_crud.get_sauce_by_id(sauce_id, db)
 
-    if not sauce:
-        logging.error(f'Sauce with ID {sauce_id} not found.')
-        raise HTTPException(status_code=404)
+    if not was_deleted:
+        logging.error(f'Sauce with ID {sauce_id} not found or used in other activity')
+        raise HTTPException(
+            status_code=400,
+            detail=f'Sauce {sauce_id} cannot be deleted because it is used in an active order.'
+        )
 
     sauce_crud.delete_sauce_by_id(sauce_id, db)
     logging.info(f'Sauce with ID {sauce_id} deleted successfully.')

@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.endpoints.sauce.schemas import SauceCreateSchema, SauceListItemSchema
 from app.database.models import Sauce
+from app.api.v1.endpoints.pizza_type.crud import can_delete_sauce
 
 
 def create_sauce(schema: SauceCreateSchema, db: Session):
@@ -63,10 +64,17 @@ def update_sauce(sauce: Sauce, changed_sauce: SauceCreateSchema, db: Session):
 
 def delete_sauce_by_id(sauce_id: uuid.UUID, db: Session):
     logging.info(f'Attempting to delete sauce with ID {sauce_id}.')
+
+    if not can_delete_sauce(sauce_id, db):
+        logging.warning(f'Sauce {sauce_id} cannot be deleted because it is used in an open order.')
+        return False
+
     entity = get_sauce_by_id(sauce_id, db)
     if entity:
         db.delete(entity)
         db.commit()
         logging.info(f'Sauce with ID {sauce_id} deleted successfully.')
+        return True
     else:
         logging.warning(f'Sauce with ID {sauce_id} not found.')
+        return False
