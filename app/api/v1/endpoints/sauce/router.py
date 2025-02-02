@@ -44,8 +44,6 @@ def create_sauce(sauce: SauceCreateSchema, request: Request, db: Session = Depen
     return new_sauce
 
 
-
-
 @router.get('/{sauce_id}', response_model=SauceSchema, tags=['sauce'])
 def get_sauce(sauce_id: uuid.UUID, response: Response, db: Session = Depends(get_db)):
     logging.info(f'Fetching sauce with ID {sauce_id}.')
@@ -67,17 +65,17 @@ def delete_sauce(sauce_id: uuid.UUID, db: Session = Depends(get_db)):
     if not sauce_found:
         logging.error(f'Sauce with ID {sauce_id} not found')
         raise HTTPException(
-            status_code=400,
-            detail=f'Sauce {sauce_id} not found.'
+            status_code=404,
+            detail=f'Sauce {sauce_id} not found.',
         )
 
     was_deleted = sauce_crud.delete_sauce_by_id(sauce_id, db)
-    
+
     if not was_deleted:
         raise HTTPException(
             status_code=400,
-            detail=f'Sauce {sauce_id} cannot be deleted because it is used in an active order.'
+            detail=f'Sauce {sauce_id} cannot be deleted because it is used in an active order.',
         )
-    
+
     logging.info(f'Sauce with ID {sauce_id} deleted successfully.')
     return Response(status_code=status.HTTP_204_NO_CONTENT)

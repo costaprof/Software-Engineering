@@ -108,6 +108,7 @@ def get_joined_topping_quantities_by_pizza_type(
     logging.info(f'{entities.count()} topping quantities retrieved for pizza type {pizza_type_id}')
     return entities.all()
 
+
 def can_delete_sauce(sauce_id: uuid.UUID, db: Session) -> bool:
     pizza_types_stmt = select(PizzaType).where(PizzaType.sauce_id == sauce_id)
     pizza_types = db.execute(pizza_types_stmt).scalars().all()
@@ -122,7 +123,7 @@ def can_delete_sauce(sauce_id: uuid.UUID, db: Session) -> bool:
         .join(Pizza, Order.id == Pizza.order_id)
         .where(
             Pizza.pizza_type_id.in_(pizza_type_ids),
-            Order.order_status != OrderStatus.COMPLETED
+            Order.order_status != OrderStatus.COMPLETED,
         )
     )
     open_orders = db.execute(order_stmt).scalars().all()

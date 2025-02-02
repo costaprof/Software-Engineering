@@ -74,7 +74,6 @@ class Topping(Base):
     description: Mapped[str] = mapped_column(nullable=False, default='')
     stock: Mapped[int] = mapped_column(CheckConstraint('stock >= 0'), nullable=False)  # NOSONAR
 
-
     def __repr__(self):
         return "Topping(id='%s', name='%s', price='%s', description='%s', stock='%s')" \
             % (self.id, self.name, self.price, self.description, self.stock)
@@ -92,6 +91,7 @@ class Sauce(Base):
     def __repr__(self):
         return "Sauce(id='%s', name='%s', price='%s', description='%s', stock='%s')" \
             % (self.id, self.name, self.price, self.description, self.stock)
+
 
 class Dough(Base):
     __tablename__ = 'dough'
