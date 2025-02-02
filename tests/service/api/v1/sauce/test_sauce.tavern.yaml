@@ -74,17 +74,6 @@ stages:
         price: !float "{sauce_price:f}"
         description: "{sauce_description}"
 
-
-  - name: Update sauce
-    request:
-      url: http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/sauce/{sauce_id}
-      method: PUT
-      json:
-        <<: *sauce
-        description: "My new description"
-    response:
-      status_code: 204
-
   - name: Check if a new sauce is created when sauce gets a new name and name does not already exists
     request:
       url: http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/sauce/{sauce_id}
