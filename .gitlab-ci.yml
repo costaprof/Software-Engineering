@@ -242,7 +242,7 @@ truncate_staging_database:
   script:
     - export POD_NAME=`kubectl --kubeconfig=final-kubeconfig get pods --namespace staging --no-headers -l app.kubernetes.io/instance=database-staging -o custom-columns=":metadata.name"`
     - echo "POD_NAME for database is $POD_NAME"
-    - kubectl --kubeconfig=final-kubeconfig exec $POD_NAME --namespace staging -- sh -c 'PGPASSWORD=$POSTGRES_PASSWORD psql -U $POSTGRES_USER -d $POSTGRES_DATABASE -c "TRUNCATE TABLE customer_order, pizza_type_topping_quantity, order_beverage_quantity, pizza, pizza_type, topping, dough, beverage, \"user\", address RESTART IDENTITY CASCADE;"'
+    - kubectl --kubeconfig=final-kubeconfig exec $POD_NAME --namespace staging -- sh -c 'PGPASSWORD=$POSTGRES_PASSWORD psql -U $POSTGRES_USER -d $POSTGRES_DATABASE -c "TRUNCATE TABLE customer_order, pizza_type_topping_quantity, order_beverage_quantity, pizza, pizza_type, topping, sauce, dough, beverage, \"user\", address RESTART IDENTITY CASCADE;"'
     - rm final-kubeconfig
   only:
     refs:
