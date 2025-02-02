@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session
 import app.api.v1.endpoints.dough.crud as dough_crud
 import app.api.v1.endpoints.pizza_type.crud as pizza_type_crud
 import app.api.v1.endpoints.topping.crud as topping_crud
-import app.api.v1.endpoints.sauce.crud as sauce_crud
 from app.api.v1.endpoints.dough.schemas import DoughSchema
 from app.api.v1.endpoints.pizza_type.schemas import \
     JoinedPizzaTypeQuantitySchema, \
@@ -208,6 +207,7 @@ def get_pizza_type_dough(
 
     return dough
 
+
 @router.get(
     '/{pizza_type_id}/sauce',
     response_model=Union[SauceSchema, str],
@@ -226,6 +226,6 @@ def get_pizza_type_sauce(
     sauce = pizza_type.sauce
 
     if not sauce:
-        return "Tomato Sauce"
+        return 'Tomato Sauce'
 
     return sauce
