@@ -65,7 +65,7 @@ def delete_sauce(sauce_id: uuid.UUID, db: Session = Depends(get_db)):
     if not sauce_found:
         logging.error(f'Sauce with ID {sauce_id} not found')
         raise HTTPException(
-            status_code=400,
+            status_code=404,
             detail=f'Sauce {sauce_id} not found.',
         )
 
