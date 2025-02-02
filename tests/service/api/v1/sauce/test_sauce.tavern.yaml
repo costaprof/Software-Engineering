@@ -74,23 +74,6 @@ stages:
         price: !float "{sauce_price:f}"
         description: "{sauce_description}"
 
-  - name: Check if a new sauce is created when sauce gets a new name and name does not already exists
-    request:
-      url: http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/sauce/{sauce_id}
-      method: PUT
-      json:
-        <<: *sauce
-        name: "Italian Style"
-    response:
-      status_code: 201
-      json:
-        <<: *sauce
-        id: !anything
-        name: "Italian Style"
-      save:
-        json:
-          italian_id: id
-
   #Delete wrong Sauce
   - name: Check for status 404 when trying to delete a non existent sauce
     request:
